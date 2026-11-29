@@ -52,4 +52,34 @@ async function enviarRecuperacao(usuario, token) {
     });
 }
 
-module.exports = { enviarRecuperacao: enviarRecuperacao };
+async function enviarAutorizacaoEmail(usuario, token) {
+    var transporteAtivo = obterTransporte();
+    var baseUrl = process.env.APP_BASE_URL.trim().replace(/\/$/, "");
+    var link = baseUrl + "/html/area-usuario.html?emailToken=" + encodeURIComponent(token);
+    var nome = escaparHtml(usuario.nome || "");
+    await transporteAtivo.sendMail({
+        from: process.env.SMTP_FROM,
+        to: usuario.email,
+        subject: "Autorizar alteração de e-mail | FlixView",
+        text: "Olá" + (usuario.nome ? " " + usuario.nome : "") + ",\n\nFoi solicitada uma alteração do e-mail da sua conta. Autorize pelo link (válido por 30 minutos e de uso único):\n" + link + "\n\nSe não reconhece a solicitação, ignore esta mensagem.",
+        html: "<div style=\"font-family:Arial,sans-serif;color:#222;max-width:600px;margin:auto\"><h1>Alteração de e-mail</h1><p>Olá " + nome + ",</p><p>Recebemos uma solicitação para alterar o e-mail da sua conta FlixView.</p><p><a href=\"" + link + "\" style=\"display:inline-block;padding:12px 20px;background:#e50914;color:#fff;text-decoration:none;border-radius:5px\">Autorizar alteração</a></p><p>Este link expira em 30 minutos e pode ser usado uma única vez. Se não reconhece a solicitação, ignore esta mensagem.</p></div>"
+    });
+}
+
+async function enviarCodigoAlteracaoEmail(usuario, codigo) {
+    var transporteAtivo = obterTransporte();
+    var nome = escaparHtml(usuario.nome || "");
+    await transporteAtivo.sendMail({
+        from: process.env.SMTP_FROM,
+        to: usuario.email,
+        subject: "Código de confirmação de e-mail | FlixView",
+        text: "Olá" + (usuario.nome ? " " + usuario.nome : "") + ",\n\nSeu código para confirmar o novo e-mail é " + codigo + ". Ele expira em 30 minutos e pode ser usado uma única vez.",
+        html: "<div style=\"font-family:Arial,sans-serif;color:#222;max-width:600px;margin:auto\"><h1>Confirme seu novo e-mail</h1><p>Olá " + nome + ",</p><p>Use este código para concluir a alteração do e-mail da sua conta FlixView:</p><p style=\"font-size:28px;font-weight:bold;letter-spacing:6px;color:#e50914\">" + codigo + "</p><p>O código expira em 30 minutos e pode ser usado uma única vez.</p></div>"
+    });
+}
+
+module.exports = {
+    enviarRecuperacao: enviarRecuperacao,
+    enviarAutorizacaoEmail: enviarAutorizacaoEmail,
+    enviarCodigoAlteracaoEmail: enviarCodigoAlteracaoEmail
+};

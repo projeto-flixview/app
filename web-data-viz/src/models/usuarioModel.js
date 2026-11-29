@@ -36,9 +36,46 @@ function atualizarSenha(idUsuario, senhaHash) {
     return database.executar(instrucaoSql, [senhaHash, idUsuario]);
 }
 
+function obterPerfil(idUsuario) {
+    return database.executar(`
+        SELECT u.idUsuario, u.nome, u.email, u.idCargo, c.nomeCargo
+        FROM usuario u JOIN cargo c ON c.idCargo = u.idCargo
+        WHERE u.idUsuario = ?;
+    `, [idUsuario]);
+}
+
+function obterSenha(idUsuario) {
+    return database.executar("SELECT senha FROM usuario WHERE idUsuario = ?;", [idUsuario]);
+}
+
+function atualizarNome(idUsuario, nome) {
+    return database.executar("UPDATE usuario SET nome = ? WHERE idUsuario = ?;", [nome, idUsuario]);
+}
+
+async function excluirConta(idUsuario) {
+    var conexao = await database.obterConexao();
+    try {
+        await conexao.beginTransaction();
+        await conexao.execute("DELETE FROM configSlack WHERE idUser = ?;", [idUsuario]);
+        await conexao.execute("DELETE FROM recuperacaoSenha WHERE fkUsuario = ?;", [idUsuario]);
+        await conexao.execute("DELETE FROM emailAlteracao WHERE fkUsuario = ?;", [idUsuario]);
+        await conexao.execute("DELETE FROM usuario WHERE idUsuario = ?;", [idUsuario]);
+        await conexao.commit();
+    } catch (erro) {
+        await conexao.rollback();
+        throw erro;
+    } finally {
+        conexao.release();
+    }
+}
+
 module.exports = {
     autenticar,
     cadastrar,
     verificarPermissao,
-    atualizarSenha
+    atualizarSenha,
+    obterPerfil,
+    obterSenha,
+    atualizarNome,
+    excluirConta
 };

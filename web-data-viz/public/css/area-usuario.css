@@ -1,517 +1,70 @@
-:root {
-    --cor-fundo: #141414;
-    --vermelho-padrao: #E50914;
-    --vermelho-secundario: #B20710;
-    --cinza-claro: #B3B3B3;
-    --cinza-escuro: #272727;
-    --cinza-borda: #505050;
-}
-
-@font-face {
-    font-family: 'Bebas';
-    src: url(../assets/font/BebasNeue-Regular.ttf);
-}
-
-@font-face {
-    font-family: 'Inter';
-    src: url(../assets/font/Inter-VariableFont_opsz\,wght.ttf);
-}
-
-@font-face {
-    font-family: 'Poppins';
-    src: url(../assets/font/Poppins-Regular.ttf);
-}
-
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-
-    a {
-        text-decoration: none;
-        color: inherit;
-    }
-}
-
-body {
-    background-color: var(--cor-fundo);
-    margin: 0;
-    padding: 0;
-}
-
-/* =========================================================
-   BASE: DESKTOP 1920x1080
-   ========================================================= */
-
-header {
-    position: relative;
-    height: 97px;
-    background-color: black;
-}
-
-.navbar {
-    display: flex;
-    width: 100%;
-    height: 108px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 30px;
-
-    position: fixed;
-    z-index: 10;
-
-    .left {
-        width: 134px;
-        height: 65px;
-        display: flex;
-        align-items: center;
-
-        .logo {
-            width: 134px;
-
-            img {
-                width: 134px;
-                height: auto;
-            }
-        }
-    }
-
-    .link {
-        color: white;
-        font-family: 'Poppins';
-        margin-left: 20px;
-        font-size: 1.4rem;
-        font-weight: 500;
-        transition: 0.2s;
-        padding-bottom: 4px;
-        border-bottom: 2px solid transparent;
-    }
-
-    .link:hover {
-        color: var(--vermelho-padrao);
-    }
-}
-
-.faixa {
-    width: 100%;
-    background-color: var(--cinza-escuro);
-    border-bottom: 2px var(--vermelho-secundario) solid;
-    width: 100%;
-    height: 216px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 25px;
-}
-
-.caixa-icone {
-    border-radius: 12px;
-    padding: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 192px;
-    height: 192px;
-}
-
-.caixa-icone img {
-    width: 100%;
-}
-
-.intro {
-    color: white;
-    font-size: 3.75rem;
-    font-family: 'Poppins', sans-serif;
-    cursor: default;
-    margin-right: 35px;
-}
-
-.container-cards {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 130px;
-    margin-top: 100px;
-}
-
-.card {
-    background-color: var(--cinza-escuro);
-    width: 346px;
-    height: 302px;
-    border-radius: 20px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-    text-decoration: none;
-    transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.card img {
-    width: 134px;
-    height: auto;
-    gap: 10px;
-}
-
-.card span {
-    color: white;
-    font-family: 'Bebas', sans-serif;
-    font-size: 2.5rem;
-    letter-spacing: 2px;
-}
-
-.card:hover {
-    background-color: var(--cinza-borda);
-    transform: translateY(5px);
-    border: 3px solid var(--vermelho-secundario);
-}
-
-.container-texto {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-top: 40px;
-    padding: 30px;
-}
-
-.texto {
-    display: none;
-}
-
-.container-texto .texto {
-    color: var(--cinza-claro);
-    font-family: 'Poppins', sans-serif;
-    font-size: 2.20rem;
-    margin-top: 50px;
-    max-width: 1248px;
-    line-height: 1.2;
-    cursor: default;
-}
-
-body:has(.card1:hover) .container-texto .texto1 {
-    display: block;
-}
-
-body:has(.card2:hover) .container-texto .texto2 {
-    display: block;
-}
-
-body:has(.card3:hover) .container-texto .texto3 {
-    display: block;
-}
-
-@media (min-width: 901px) and (max-width: 1440px) {
-    header {
-        height: 69px;
-    }
-
-    .navbar {
-        height: 77px;
-        padding: 22px;
-
-        .left {
-            width: 96px;
-            height: 46px;
-
-            .logo {
-                width: 96px;
-
-                img {
-                    width: 96px;
-                }
-            }
-        }
-
-        .link {
-            margin-left: 14px;
-            font-size: 1.1rem;
-            padding-bottom: 3px;
-        }
-    }
-
-    .faixa {
-        height: 154px;
-        gap: 18px;
-    }
-
-    .caixa-icone {
-        border-radius: 10px;
-        padding: 8px;
-        width: 137px;
-        height: 137px;
-    }
-
-    .intro {
-        font-size: 2.9rem;
-        margin-right: 25px;
-    }
-
-    .container-cards {
-        gap: 92px;
-        margin-top: 71px;
-    }
-
-    .card {
-        width: 180px;
-        height: 160px;
-        border-radius: 16px;
-        padding: 8px;
-        gap: 11px;
-    }
-
-    .card img {
-        width: 50px;
-    }
-
-    .card span {
-        font-size: 1.5rem;
-        letter-spacing: 1.5px;
-    }
-
-    .container-texto {
-        margin-top: 28px;
-        padding: 21px;
-    }
-
-    .container-texto .texto {
-        font-size: 1.2rem;
-        margin-top: 36px;
-        max-width: 800px;
-    }
-}
-
-
-@media (max-width: 900px) {
-    header {
-        height: 9vh;
-    }
-
-    .navbar {
-        height: 10vh;
-
-        .left {
-            width: 7vw;
-            height: 6vh;
-
-            .logo {
-                width: 7vw;
-
-                img {
-                    width: 7vw;
-                }
-            }
-        }
-    }
-
-    .caixa-icone {
-        width: 10vw;
-        height: 10vw;
-    }
-
-    .card {
-        width: 18vw;
-        height: 28vh;
-    }
-
-    .card img {
-        width: 7vw;
-    }
-
-    .container-texto .texto {
-        max-width: 65vw;
-    }
-}
-
-@media (max-width: 768px) {
-
-    header {
-        position: relative;
-        height: 9vh;
-        background-color: black;
-    }
-
-    .navbar {
-        display: flex;
-        width: 100%;
-        height: 64px;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 16px;
-
-        position: fixed;
-        z-index: 10;
-
-        .left {
-            width: 7vw;
-            height: 6vh;
-            display: flex;
-            align-items: center;
-
-            .logo {
-                width: 7vw;
-
-                img {
-                    width: 7vw;
-                    height: auto;
-                }
-            }
-        }
-
-        .link {
-            color: white;
-            font-family: 'Poppins';
-            margin-left: 20px;
-            font-size: 18px;
-            font-weight: 500;
-            transition: 0.2s;
-            padding-bottom: 4px;
-            border-bottom: 2px solid transparent;
-        }
-    }
-
-    .faixa {
-        height: auto;
-        padding: 20px 10px;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .intro {
-        font-size: 30px;
-        margin-right: 0;
-        text-align: center;
-    }
-
-    .container-cards {
-        flex-direction: column;
-        gap: 20px;
-        margin-top: 60px;
-    }
-
-    .card {
-        width: 80vw;
-        height: 140px;
-    }
-
-    .container-texto-hover .text {
-        font-size: 20px;
-        padding: 0 10px;
-    }
-}
-
-@media (max-width: 900px) {
-    .navbar {
-        width: 100%;
-        height: auto;
-        min-height: 64px;
-        padding: 10px 20px;
-    }
-
-    .navbar .left {
-        width: auto;
-        height: auto;
-        gap: 10px;
-    }
-
-    .navbar .left .logo {
-        width: 82px;
-        height: auto;
-    }
-
-    .navbar .left .logo img {
-        width: 100%;
-    }
-
-    .navbar .link {
-        margin-left: 0;
-        font-size: 15px;
-    }
-
-    .faixa {
-        width: 100%;
-        height: auto;
-        min-height: 150px;
-        padding: 24px 16px;
-        gap: 16px;
-    }
-
-    .intro {
-        margin-right: 0;
-        font-size: clamp(28px, 5vw, 42px);
-        text-align: center;
-    }
-
-    .container-cards {
-        flex-wrap: wrap;
-        gap: 24px;
-        margin: 48px 20px 0;
-    }
-
-    .container-texto {
-        margin-top: 16px;
-        padding: 16px 24px;
-    }
-
-    .container-texto .texto {
-        margin-top: 24px;
-        font-size: 18px;
-    }
-}
-
-@media (max-width: 600px) {
-    header {
-        height: 72px;
-    }
-
-    .navbar {
-        position: absolute;
-        width: 100%;
-        height: auto;
-        min-height: 72px;
-        padding: 10px 14px;
-    }
-
-    .navbar .left {
-        width: 100%;
-        flex-wrap: wrap;
-        gap: 8px 12px;
-    }
-
-    .navbar .left .logo {
-        width: 70px;
-        margin-right: 4px;
-    }
-
-    .navbar .link {
-        font-size: 13px;
-    }
-
-    .faixa {
-        padding: 20px 14px;
-    }
-
-    .caixa-icone {
-        width: 48px;
-        height: 48px;
-        flex-shrink: 0;
-    }
-
-    .container-cards {
-        flex-direction: column;
-        gap: 16px;
-        margin: 32px 16px 0;
-    }
-
-    .card {
-        width: min(100%, 360px);
-        height: 150px;
-    }
-
-    .container-texto .texto {
-        font-size: 16px;
-    }
-}
+:root{--cor-fundo:#141414;--vermelho-padrao:#E50914;--vermelho-secundario:#B20710;--cinza-claro:#B3B3B3;--cinza-escuro:#272727;--cinza-borda:#505050;--branco:#fff}
+@font-face{font-family:Poppins;src:url(../assets/font/Poppins-Regular.ttf)}
+@font-face{font-family:Inter;src:url(../assets/font/Inter-VariableFont_opsz\,wght.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cor-fundo);color:var(--branco);font-family:Inter,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}
+.sidebar{position:fixed;inset:0 auto 0 0;width:260px;background:#101010;border-right:1px solid #303030;padding:30px 18px 24px;display:flex;flex-direction:column;z-index:2}
+.brand{display:block;padding:0 12px 42px}
+.brand img{display:block;width:136px;height:auto}
+.sidebar nav{display:grid;gap:8px}
+.nav-item,.sair{min-height:48px;padding:0 14px;display:flex;align-items:center;gap:14px;color:var(--cinza-claro);text-decoration:none;border:0;border-radius:7px;background:transparent;text-align:left;font-size:15px;transition:background .2s,color .2s;cursor:pointer}
+.nav-item span,.sair span{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:19px}
+.nav-item span img{display:block;width:20px;height:20px;object-fit:contain}
+.nav-item span .icone-selecionado{display:none}
+.nav-item:hover,.sair:hover{color:white;background:#242424}
+.nav-item.ativo{color:#fff;background:rgba(229,9,20,.16);box-shadow:inset 3px 0 var(--vermelho-padrao)}
+.nav-item:hover span .icone-padrao,.nav-item.ativo span .icone-padrao{display:none}
+.nav-item:hover span .icone-selecionado,.nav-item.ativo span .icone-selecionado{display:block}
+.sair{margin-top:auto}
+.conteudo{margin-left:260px;padding:56px clamp(28px,6vw,100px);max-width:1500px}
+.tela[hidden],form[hidden],.acoes-edicao[hidden]{display:none}
+.cabecalho{display:flex;align-items:center;gap:22px;padding-bottom:38px;border-bottom:1px solid #333}
+.cabecalho.simples{min-height:105px}
+.avatar{position:relative;width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;background:#292929;border:1px solid #484848;color:var(--cinza-claro);font-size:0}
+.avatar:before{content:"";width:15px;height:15px;border:2px solid currentColor;border-radius:50%;transform:translateY(-5px)}
+.avatar:after{content:"";position:absolute;width:29px;height:14px;border:2px solid currentColor;border-radius:18px 18px 10px 10px;transform:translateY(13px)}
+.sobrelinha{margin:0 0 7px;color:var(--cinza-claro);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+h1,h2,p{margin-top:0}
+h1{margin-bottom:0;font-size:clamp(25px,3vw,34px);font-weight:600}
+h2{margin:0;font-size:21px;font-weight:500}
+.secao-conta,.secao-config{padding:34px 0;border-bottom:1px solid #333;max-width:800px}
+.titulo-secao{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.icone-editar{width:38px;height:38px;border:1px solid #4b4b4b;border-radius:50%;background:#202020;color:#fff;font-size:18px;cursor:pointer;transition:.2s}
+.icone-editar:hover{border-color:var(--vermelho-padrao);color:var(--vermelho-padrao)}
+#form-conta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.campo{display:grid;gap:9px;margin-bottom:18px}
+.campo label{font-size:14px;color:#ddd}
+.campo input{width:100%;height:46px;padding:0 14px;border-radius:5px;border:1px solid #4a4a4a;background:#292929;color:#fff;outline:none}
+.campo input:disabled{background:#303030;color:#b3b3b3;border-color:#3c3c3c;opacity:1}
+.campo input:focus{border-color:var(--vermelho-padrao)}
+.acoes-edicao{grid-column:1/-1;display:flex;gap:12px}
+.botao{min-height:42px;padding:0 18px;border-radius:5px;cursor:pointer;font-weight:600;transition:.2s}
+.primario{border:1px solid var(--vermelho-padrao);background:var(--vermelho-padrao);color:#fff}
+.primario:hover{background:var(--vermelho-secundario)}
+.secundario{border:1px solid #555;background:transparent;color:#ddd}
+.secundario:hover{border-color:#aaa;color:white}
+.mensagem{min-height:20px;margin:12px 0 0;color:var(--cinza-claro);font-size:14px}
+.secao-config{padding:30px 0}
+.secao-suporte{max-width:680px}
+.secao-suporte h2{margin-bottom:12px}
+.orientacao-suporte{max-width:600px;margin:0 0 26px;color:var(--cinza-claro);font-size:15px;line-height:1.65}
+.form-suporte{max-width:600px}
+.form-suporte textarea{width:100%;min-height:180px;padding:12px 14px;border-radius:5px;border:1px solid #4a4a4a;background:#292929;color:#fff;outline:none;resize:vertical;font:inherit;line-height:1.5}
+.form-suporte textarea:focus{border-color:var(--vermelho-padrao)}
+.form-suporte .botao{min-width:130px}
+.secao-config .sobrelinha{margin-bottom:7px}
+.secao-config h2{margin-bottom:20px}
+.link-acao{padding:8px 0;border:0;background:none;color:var(--vermelho-padrao);font-size:15px;cursor:pointer}
+.link-acao span{margin-left:5px}
+.link-acao:hover{color:#ff5a62}
+#form-senha{max-width:470px;margin-top:20px}
+.confirmacao-email{max-width:470px;margin-top:22px;padding-top:20px;border-top:1px solid #333}
+.descricao-email{color:var(--cinza-claro);font-size:14px;line-height:1.6}
+.esqueci-senha{display:inline-block;margin:0 0 20px;color:var(--cinza-claro);font-size:14px;text-decoration:underline}
+.esqueci-senha:hover{color:#fff}
+.perigo p{color:var(--cinza-claro);font-size:14px;margin-bottom:18px}
+.excluir{border:1px solid var(--vermelho-padrao);background:transparent;color:#ff6b72}
+.excluir:hover{background:var(--vermelho-padrao);color:#fff}
+@media(max-width:760px){.sidebar{width:76px;padding:22px 10px}.brand{padding:0 4px 32px}.brand img{width:54px;height:auto}.nav-item,.sair{justify-content:center;padding:0;gap:0;font-size:0}.nav-item span,.sair span{font-size:20px}.conteudo{margin-left:76px;padding:34px 24px}.nav-item.ativo{box-shadow:inset 0 -3px var(--vermelho-padrao)}}
+@media(max-width:520px){.sidebar{width:58px;padding-inline:6px}.brand img{width:42px;height:auto}.conteudo{margin-left:58px;padding:25px 16px}.cabecalho{gap:14px;padding-bottom:26px}.avatar{width:50px;height:50px;flex-basis:50px}.secao-conta,.secao-config{padding:25px 0}#form-conta{grid-template-columns:1fr;gap:0}.acoes-edicao{grid-column:auto}.acoes-edicao .botao{flex:1;padding:0 10px}}

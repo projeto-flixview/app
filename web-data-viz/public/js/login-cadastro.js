@@ -40,6 +40,7 @@ if (window.location.hash === "#cadastro") {
             sessionStorage.setItem("EMAIL_USUARIO", resultado.email);
             sessionStorage.setItem("ID_CARGO", resultado.idCargo);
             sessionStorage.setItem("CODIGO_ACESSO", resultado.idCargo);
+            sessionStorage.setItem("TOKEN_SESSAO", resultado.token);
 
             if (typeof guardarCodigoAcesso === "function") {
                 guardarCodigoAcesso(resultado.idCargo);

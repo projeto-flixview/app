@@ -1,6 +1,46 @@
 var usuarioModel = require("../models/usuarioModel");
 var senhaService = require("../services/senhaService");
 var recuperacaoSenhaService = require("../services/recuperacaoSenhaService");
+var emailAlteracaoService = require("../services/emailAlteracaoService");
+var crypto = require("crypto");
+
+function segredoSessao() {
+    return process.env.SESSION_SECRET || process.env.DB_PASSWORD || "flixview-development-session-key";
+}
+
+function criarTokenSessao(idUsuario) {
+    var payload = Buffer.from(JSON.stringify({ idUsuario: idUsuario, exp: Date.now() + 24 * 60 * 60 * 1000 })).toString("base64url");
+    var assinatura = crypto.createHmac("sha256", segredoSessao()).update(payload).digest("base64url");
+    return payload + "." + assinatura;
+}
+
+function validarTokenSessao(token) {
+    if (typeof token !== "string") return null;
+    var partes = token.split(".");
+    if (partes.length !== 2) return null;
+    var assinaturaEsperada = crypto.createHmac("sha256", segredoSessao()).update(partes[0]).digest();
+    var assinaturaRecebida;
+    try { assinaturaRecebida = Buffer.from(partes[1], "base64url"); } catch (erro) { return null; }
+    if (assinaturaRecebida.length !== assinaturaEsperada.length || !crypto.timingSafeEqual(assinaturaRecebida, assinaturaEsperada)) return null;
+    try {
+        var dados = JSON.parse(Buffer.from(partes[0], "base64url").toString("utf8"));
+        return Number.isInteger(dados.idUsuario) && dados.exp > Date.now() ? dados.idUsuario : null;
+    } catch (erro) { return null; }
+}
+
+function obterUsuarioAutenticado(req, res) {
+    var cabecalho = req.headers.authorization || "";
+    var idUsuario = validarTokenSessao(cabecalho.indexOf("Bearer ") === 0 ? cabecalho.slice(7) : "");
+    if (!idUsuario) {
+        res.status(401).json({ erro: "Sessão inválida ou expirada. Entre novamente." });
+        return null;
+    }
+    return idUsuario;
+}
+
+function cargoPermitido(usuario) {
+    return usuario && (usuario.idCargo === "DATA0001" || usuario.idCargo === "ADMIN001");
+}
 
 function autenticar(req, res) {
     var dados = req.body || {};
@@ -30,7 +70,8 @@ function autenticar(req, res) {
                 idUsuario: usuario.idUsuario,
                 nome: usuario.nome,
                 email: usuario.email,
-                idCargo: usuario.idCargo
+                idCargo: usuario.idCargo,
+                token: criarTokenSessao(usuario.idUsuario)
             });
         })
         .catch(function (erro) {
@@ -38,6 +79,133 @@ function autenticar(req, res) {
             res.status(500).json({ erro: "Não foi possível verificar o login no banco de dados." });
         });
 
+}
+
+async function obterPerfil(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        return res.status(200).json({ usuario: usuarios[0] });
+    } catch (erro) {
+        console.error("Falha ao carregar perfil:", erro);
+        return res.status(500).json({ erro: "Não foi possível carregar os dados da conta." });
+    }
+}
+
+async function atualizarPerfil(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    var nome = req.body && typeof req.body.nome === "string" ? req.body.nome.trim() : "";
+    if (!nome || nome.length > 100) return res.status(400).json({ erro: "Informe um nome com até 100 caracteres." });
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        await usuarioModel.atualizarNome(idUsuario, nome);
+        return res.status(200).json({ usuario: Object.assign({}, usuarios[0], { nome: nome }) });
+    } catch (erro) {
+        console.error("Falha ao atualizar perfil:", erro);
+        return res.status(500).json({ erro: "Não foi possível salvar os dados da conta." });
+    }
+}
+
+async function alterarSenha(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    var atual = req.body && typeof req.body.senhaAtual === "string" ? req.body.senhaAtual : "";
+    var nova = req.body && typeof req.body.novaSenha === "string" ? req.body.novaSenha : "";
+    var confirmar = req.body && typeof req.body.confirmarSenha === "string" ? req.body.confirmarSenha : "";
+    if (!atual || !nova || !confirmar) return res.status(400).json({ erro: "Preencha todos os campos de senha." });
+    if (!senhaService.validarSenha(nova)) return res.status(400).json({ erro: "A nova senha deve ter de 5 a 50 caracteres, com maiúscula, minúscula, número e caractere especial." });
+    if (nova !== confirmar) return res.status(400).json({ erro: "A confirmação não corresponde à nova senha." });
+    try {
+        var usuarios = await usuarioModel.obterSenha(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        var senhaCorreta = usuarios[0].senha.indexOf("scrypt$") === 0
+            ? await senhaService.verificar(atual, usuarios[0].senha)
+            : atual === usuarios[0].senha;
+        if (!senhaCorreta) return res.status(400).json({ erro: "A senha atual está incorreta." });
+        await usuarioModel.atualizarSenha(idUsuario, await senhaService.gerarHash(nova));
+        return res.status(200).json({ mensagem: "Senha alterada com sucesso." });
+    } catch (erro) {
+        console.error("Falha ao alterar senha:", erro);
+        return res.status(500).json({ erro: "Não foi possível alterar a senha." });
+    }
+}
+
+async function excluirConta(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        await usuarioModel.excluirConta(idUsuario);
+        return res.status(200).json({ mensagem: "Conta excluída com sucesso." });
+    } catch (erro) {
+        console.error("Falha ao excluir conta:", erro);
+        return res.status(500).json({ erro: "Não foi possível excluir a conta." });
+    }
+}
+
+async function solicitarAlteracaoEmail(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        var mensagem = await emailAlteracaoService.solicitar(idUsuario, req.body && req.body.novoEmail);
+        return res.status(202).json({ mensagem: mensagem });
+    } catch (erro) {
+        if (erro.status) return res.status(erro.status).json({ erro: erro.message });
+        console.error("Falha ao iniciar alteração de e-mail:", erro);
+        return res.status(500).json({ erro: "Não foi possível iniciar a alteração de e-mail." });
+    }
+}
+
+async function autorizarAlteracaoEmail(req, res) {
+    try {
+        var mensagem = await emailAlteracaoService.autorizar(req.body && req.body.token);
+        return res.status(200).json({ mensagem: mensagem });
+    } catch (erro) {
+        if (erro.status) return res.status(erro.status).json({ erro: erro.message });
+        console.error("Falha ao autorizar alteração de e-mail:", erro);
+        return res.status(500).json({ erro: "Não foi possível autorizar a alteração." });
+    }
+}
+
+async function obterAlteracaoEmail(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        return res.status(200).json(await emailAlteracaoService.pendente(idUsuario));
+    } catch (erro) {
+        console.error("Falha ao consultar alteração de e-mail:", erro);
+        return res.status(500).json({ erro: "Não foi possível consultar a confirmação de e-mail." });
+    }
+}
+
+async function confirmarAlteracaoEmail(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        var email = await emailAlteracaoService.confirmar(idUsuario, req.body && req.body.codigo);
+        return res.status(200).json({ email: email, mensagem: "E-mail atualizado com sucesso." });
+    } catch (erro) {
+        if (erro.status) return res.status(erro.status).json({ erro: erro.message });
+        console.error("Falha ao confirmar novo e-mail:", erro);
+        return res.status(500).json({ erro: "Não foi possível confirmar o novo e-mail." });
+    }
 }
 
 function cadastrar(req, res) {
@@ -167,5 +335,13 @@ module.exports = {
     validarAcesso,
     solicitarRecuperacao,
     redefinirSenha,
-    validarTokenRecuperacao
+    validarTokenRecuperacao,
+    obterPerfil,
+    atualizarPerfil,
+    alterarSenha,
+    excluirConta,
+    solicitarAlteracaoEmail,
+    autorizarAlteracaoEmail,
+    obterAlteracaoEmail,
+    confirmarAlteracaoEmail
 }
