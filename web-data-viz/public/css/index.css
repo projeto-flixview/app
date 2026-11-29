@@ -47,7 +47,7 @@ header {
     background-color: black;
 }
 
-.navbar {
+.legacy-navbar {
     background-color: rgba(0, 0, 0, 0.267);
     display: flex;
     width: 100%;
@@ -391,7 +391,7 @@ footer {
         height: 520px;
     }
 
-    .navbar {
+    .legacy-navbar {
         height: 69px;
 
         .left {
@@ -553,7 +553,7 @@ footer {
         height: 67.5vh;
     }
 
-    .navbar {
+    .legacy-navbar {
         height: 9vh;
     }
 
@@ -667,7 +667,7 @@ footer {
         height: 60vh;
     }
 
-    .navbar {
+    .legacy-navbar {
         height: 60px;
         padding: 0 12px;
 
@@ -862,7 +862,7 @@ footer {
 }
 
 @media (max-width: 380px) {
-    .navbar .left .link {
+    .legacy-navbar .left .link {
         display: none;
     }
 
