@@ -143,12 +143,18 @@ function renderizarGrafico(dados) {
     });
 }
 
-renderizarGrafico(dadosDesempenho);
-
 let ultimoEraNotebook = ehNotebook();
 window.addEventListener('resize', function () {
     if (ehNotebook() !== ultimoEraNotebook) {
         ultimoEraNotebook = ehNotebook();
-        renderizarGrafico(dadosDesempenho);
+        if (window.location.hash === '#desempenho') renderizarGrafico(dadosDesempenho);
     }
+});
+
+window.addEventListener('dashboard:pagechange', function (evento) {
+    if (evento.detail.pagina === 'desempenho') renderizarGrafico(dadosDesempenho);
+});
+
+window.addEventListener('load', function () {
+    if (window.location.hash === '#desempenho') renderizarGrafico(dadosDesempenho);
 });

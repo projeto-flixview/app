@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Início</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="../js/sessao.js"></script>
+    <script>validarAcessoAreaUsuario();</script>
+</head>
+<body class="pagina-dashboard">
+    <main class="main-content" id="mainContent">
+        <section class="dashboard-container dashboard-view" data-dashboard-view="dashboard" aria-labelledby="dashboardTitle">
+            <h1 id="dashboardTitle">DASHBOARD</h1>
+            <section class="cards">
+                <div class="kpi-card destaque"><span>Total de Títulos</span><strong>5</strong></div>
+                <div class="kpi-card"><span>Total de Avaliações</span><strong>94</strong></div>
+                <div class="kpi-card-texto"><span>Título mais avaliado</span><strong>The Whisper Man</strong></div>
+            </section>
+            <section class="dashboard-grid">
+                <div class="table-container">
+                    <div class="table-header"><h2>Títulos com maior interesse</h2></div>
+                    <div class="table-placeholder">
+                        <table class="tabela-titulos">
+                            <thead><tr><th>ID</th><th>Título</th><th>Gênero</th><th>Avaliações</th><th>Média</th></tr></thead>
+                            <tbody>
+                                <tr><td>1</td><td>The Whisper Man</td><td>Thriller</td><td>25</td><td>6.2</td></tr>
+                                <tr><td>2</td><td>The Last House</td><td>Ficção Científica</td><td>22</td><td>8.4</td></tr>
+                                <tr><td>3</td><td>Don't Say Good Luck</td><td>Drama</td><td>18</td><td>5.5</td></tr>
+                                <tr><td>4</td><td>The Heat</td><td>Comédia</td><td>17</td><td>6.6</td></tr>
+                                <tr><td>5</td><td>GTA VI - Trailer</td><td>Jogos Eletrônicos</td><td>12</td><td>8.5</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="chart-container"><canvas id="graficoGeneros"></canvas></div>
+            </section>
+        </section>
+
+        <section class="dashboard-container dashboard-view" data-dashboard-view="insights" aria-labelledby="insightsTitle" hidden>
+            <h1 id="insightsTitle">INSIGHTS</h1>
+            <section class="legenda-insights" aria-label="Legenda dos insights">
+                <span class="legenda positivo"><span class="bolinha"></span>POSITIVO</span>
+                <span class="legenda alerta"><span class="bolinha"></span>ALERTA</span>
+                <span class="legenda oportunidade"><span class="bolinha"></span>OPORTUNIDADE</span>
+                <span class="legenda risco"><span class="bolinha"></span>RISCO</span>
+            </section>
+            <section class="insights-grid">
+                <article class="insight-card positivo"><h2>Título do insight</h2><p>Informação estratégica identificada a partir dos dados analisados.</p></article>
+                <article class="insight-card alerta"><h2>Título do insight</h2><p>Informação estratégica identificada a partir dos dados analisados.</p></article>
+                <article class="insight-card risco"><h2>Título do insight</h2><p>Informação estratégica identificada a partir dos dados analisados.</p></article>
+                <article class="insight-card oportunidade"><h2>Título do insight</h2><p>Informação estratégica identificada a partir dos dados analisados.</p></article>
+            </section>
+        </section>
+
+        <section class="dashboard-container dashboard-view" data-dashboard-view="desempenho" aria-labelledby="desempenhoTitle" hidden>
+            <h1 id="desempenhoTitle">DESEMPENHO DE CATÁLOGO</h1>
+            <section class="desempenho-grid">
+                <div class="chart-container-desempenho">
+                    <div class="chart-header"><h2>Desempenho dos Títulos</h2><span>Visão geral do catálogo</span></div>
+                    <div class="chart-placeholder chart-area">
+                        <div class="chart-canvas-wrap"><canvas id="graficoDesempenho" role="img" aria-label="Gráfico de visualizações e nota média por título"></canvas></div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section class="dashboard-container dashboard-view reviews-view" data-dashboard-view="reviews" aria-labelledby="reviewsPageTitle" hidden>
+            <section aria-labelledby="reviewsPageTitle">
+                <header class="page-header">
+                    <h1 id="reviewsPageTitle">Reviews</h1>
+                    <p class="page-description">Pesquise um filme ou série para consultar as avaliações feitas pelos usuários sobre o mesmo título.</p>
+                </header>
+                <form class="review-search" role="search" action="#reviews" method="get">
+                    <label for="tituloBusca">Título do filme ou série</label>
+                    <div class="review-search-control">
+                        <span class="search-symbol" aria-hidden="true">⌕</span>
+                        <input id="tituloBusca" name="titulo" placeholder="Ex.: Interestelar" autocomplete="on">
+                        <button type="submit">Buscar reviews</button>
+                    </div>
+                </form>
+                <section class="reviews-section" aria-labelledby="reviewsTitle">
+                    <div class="results-header">
+                        <div><p class="eyebrow">TÍTULO SELECIONADO</p><h2 id="reviewsTitle">Interestelar <span>(2014)</span></h2><p class="title-meta">Ficção científica · Aventura · Drama</p></div>
+                        <div class="reviews-summary" aria-label="Média de demonstração 9 de 10, três avaliações"><strong>9,0<span>/10</span></strong><small>3 reviews de exemplo</small></div>
+                    </div>
+                    <div class="reviews-list">
+                        <article class="review-card"><div class="review-card-header"><div class="review-author"><div class="avatar" aria-hidden="true">MA</div><div><h3>Mariana Alves</h3><p>12/09/2026</p></div></div><div class="review-score"><span aria-hidden="true">★</span> 9/10</div></div><p class="review-text">Uma experiência visual e emocional incrível. A história faz pensar sobre o tempo, a família e as escolhas, e a trilha sonora deixa tudo ainda mais marcante.</p></article>
+                        <article class="review-card"><div class="review-card-header"><div class="review-author"><div class="avatar" aria-hidden="true">JM</div><div><h3>João Mendes</h3><p>08/09/2026</p></div></div><div class="review-score"><span aria-hidden="true">★</span> 8/10</div></div><p class="review-text">Gostei muito da proposta e da forma como a narrativa conecta ciência e sentimentos. Algumas partes exigem atenção, mas o resultado vale a pena.</p></article>
+                        <article class="review-card"><div class="review-card-header"><div class="review-author"><div class="avatar" aria-hidden="true">CR</div><div><h3>Camila Rocha</h3><p>02/09/2026</p></div></div><div class="review-score"><span aria-hidden="true">★</span> 10/10</div></div><p class="review-text">Um dos filmes que mais me marcou. A mistura de ficção científica com a relação entre os personagens torna a história envolvente do começo ao fim.</p></article>
+                    </div>
+                </section>
+            </section>
+        </section>
+    </main>
+
+    <script src="../js/dashboard-shell.js"></script>
+    <script src="../js/dashboard-router.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/dashboard_desempenho.js"></script>
+    <script>
+        (function () {
+            var canvas = document.getElementById("graficoGeneros");
+            if (!canvas || typeof Chart === "undefined") return;
+            var cores = ["#E50914", "#EC3B33", "#F26356", "#F78B7C", "#FDB3A6"];
+            new Chart(canvas, {
+                type: "bar",
+                data: { labels: ["Thriller", "Ficção", "Drama", "Comédia", "Jogos"], datasets: [{ label: "Quantidade de Reviews", data: [25, 22, 18, 17, 12], backgroundColor: cores, borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: "y", color: "#fff", plugins: { legend: { labels: { color: "#fff" } }, title: { display: true, text: "Popularidade por Gênero", color: "#fff", font: { size: 18 } } }, scales: { x: { beginAtZero: true, ticks: { color: "#fff" }, grid: { color: "rgba(255,255,255,.2)" } }, y: { ticks: { color: "#fff" }, grid: { color: "rgba(255,255,255,.2)" } } } },
+                plugins: [{ id: "fundo", beforeDraw: function (chart) { var c = chart.ctx; c.save(); c.globalCompositeOperation = "destination-over"; c.fillStyle = "#505050"; c.fillRect(0, 0, chart.width, chart.height); c.restore(); } }]
+            });
+        })();
+    </script>
+</body>
+</html>
