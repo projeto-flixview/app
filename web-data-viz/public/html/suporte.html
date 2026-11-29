@@ -10,28 +10,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../css/suporte.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/navbar-pages.css">
 </head>
 
 <body>
     <header>
-        <nav class="navbar">
-            <div class="left">
-                <a href="index.html">
-                <img src="../assets/imgs/Logo FlixView.png" alt="" class="logo">
-                </a>
-
-                <a href="index.html" class="link">Início</a>
-                <a href="./catalogo.html" class="link">Titulos</a>
-                <a href="./sobre.html" class="link">Sobre</a>
-            </div>
-
-            <div class="right">
-                <a href="./login-cadastro.html" id="botaoCadastrar"><button class="signup">Cadastrar</button></a>
-                <a href="./login-cadastro.html" id="botaoEntrar"><button class="login">Entrar</button></a>
-                <button class="login" id="botaoSair" onclick="limparSessao()">Sair</button>
-            </div>
-        </nav>
-
         <div class="banner">
             <h1 class="title-banner">SUPORTE</h1>
             <p class="subtitle-banner">
@@ -243,32 +227,8 @@
 
 
     <script src="../js/sessao.js"></script>
+    <script src="../js/navbar.js"></script>
     <script>
-
-        window.onload = function () {
-            controlarBotoes();
-        };
-
-        function controlarBotoes() {
-            if (typeof validarSessao === "function" && validarSessao()) {
-                var btnCad = document.getElementById("botaoCadastrar");
-                var btnEnt = document.getElementById("botaoEntrar");
-                var btnSai = document.getElementById("botaoSair");
-
-                if (btnCad) btnCad.style.display = "none";
-                if (btnEnt) btnEnt.style.display = "none";
-                if (btnSai) btnSai.style.display = "block";
-            } else {
-                var btnCad = document.getElementById("botaoCadastrar");
-                var btnEnt = document.getElementById("botaoEntrar");
-                var btnSai = document.getElementById("botaoSair");
-
-                if (btnCad) btnCad.style.display = "block";
-                if (btnEnt) btnEnt.style.display = "block";
-                if (btnSai) btnSai.style.display = "none";
-            }
-        }
-
 
         function alternarFaq(botao) {
             var item = botao.closest(".faq-item");

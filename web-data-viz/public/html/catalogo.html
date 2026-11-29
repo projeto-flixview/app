@@ -12,38 +12,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../css/catalogo.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/navbar-pages.css">
 </head>
 
-<body>
+<body data-navbar-position="flow">
 
     <header>
-        <nav class="navbar">
-
-            <div class="left">
-                <a href="index.html">
-                    <img src="../assets/imgs/Logo FlixView.png" alt="FlixView" class="logo">
-                </a>
-
-                <a href="index.html" class="link">Início</a>
-                <a href="./catalogo.html" class="link">Títulos</a>
-                <a href="./sobre.html" class="link">Sobre</a>
-            </div>
-
-            <div class="right">
-                <a href="./login-cadastro.html" id="botaoCadastrar">
-                    <button class="signup">Cadastrar</button>
-                </a>
-
-                <a href="./login-cadastro.html" id="botaoEntrar">
-                    <button class="login">Entrar</button>
-                </a>
-
-                <button class="login" id="botaoSair" onclick="limparSessao()">
-                    Sair
-                </button>
-            </div>
-
-        </nav>
     </header>
 
     <main>
@@ -104,27 +79,9 @@
 
     </main>
 
+    <script src="../js/sessao.js"></script>
     <script src="../js/catalogo.js"></script>
+    <script src="../js/navbar.js"></script>
 
 </body>
 </html>
-
-<script src="../js/sessao.js"></script>
-<script>
-        window.onload = function () {
-        controlarBotoes();
-    };
-
-    function controlarBotoes() {
-    if (validarSessao()) {
-        document.getElementById("botaoCadastrar").style.display = "none";
-        document.getElementById("botaoEntrar").style.display = "none";
-        document.getElementById("botaoSair").style.display = "block";
-    } else {
-        document.getElementById("botaoCadastrar").style.display = "block";
-        document.getElementById("botaoEntrar").style.display = "block";
-        document.getElementById("botaoSair").style.display = "none";
-    }
-} 
-
-</script>
