@@ -56,7 +56,6 @@ async function excluirConta(idUsuario) {
     var conexao = await database.obterConexao();
     try {
         await conexao.beginTransaction();
-        await conexao.execute("DELETE FROM configSlack WHERE idUser = ?;", [idUsuario]);
         await conexao.execute("DELETE FROM recuperacaoSenha WHERE fkUsuario = ?;", [idUsuario]);
         await conexao.execute("DELETE FROM emailAlteracao WHERE fkUsuario = ?;", [idUsuario]);
         await conexao.execute("DELETE FROM usuario WHERE idUsuario = ?;", [idUsuario]);
