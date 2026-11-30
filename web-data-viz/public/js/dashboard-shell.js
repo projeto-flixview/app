@@ -17,7 +17,7 @@
     sidebar.id = "sidebar";
     sidebar.innerHTML = `
         <div class="logo"><a href="./index.html" aria-label="FlixView - Início"><img src="../assets/imgs/Logo FlixView.png" alt="FlixView"></a></div>
-        <div class="search-box"><span class="search-icon" aria-hidden="true"></span><input type="search" aria-label="Pesquisar no menu" placeholder="Buscar"></div>
+        <form class="search-box dashboard-global-search" role="search"><span class="search-icon" aria-hidden="true"></span><input type="search" aria-label="Pesquisar na Dashboard" placeholder="Buscar" autocomplete="off"><button type="button" class="search-clear" aria-label="Limpar pesquisa" hidden>&times;</button><div class="dashboard-search-results" role="status" aria-live="polite" hidden></div></form>
         <nav class="menu" aria-label="Navegação da Dashboard">
             <a href="#dashboard" class="menu-item menu-dashboard" data-pagina="dashboard"><span class="menu-icon" aria-hidden="true"></span><span>Dashboard</span></a>
             <a href="#insights" class="menu-item menu-insights" data-pagina="insights"><span class="menu-icon" aria-hidden="true"></span><span>Insights</span></a>
@@ -45,12 +45,18 @@
         selecionarPagina(evento.detail.pagina);
     });
 
-    var buscaMenu = sidebar.querySelector(".search-box input");
-    buscaMenu.addEventListener("input", function () {
-        var termo = buscaMenu.value.trim().toLocaleLowerCase("pt-BR");
-        linksPagina.forEach(function (link) {
-            link.hidden = termo && !link.textContent.toLocaleLowerCase("pt-BR").includes(termo);
-        });
+    var buscaGlobal = sidebar.querySelector(".search-box input");
+    var limparBusca = sidebar.querySelector(".search-clear");
+    sidebar.querySelector(".search-box").addEventListener("submit", function (evento) { evento.preventDefault(); });
+    buscaGlobal.addEventListener("input", function () {
+        limparBusca.hidden = !buscaGlobal.value;
+        window.dispatchEvent(new CustomEvent("dashboard:search", { detail: { termo: buscaGlobal.value.trim() } }));
+    });
+    limparBusca.addEventListener("click", function () {
+        buscaGlobal.value = "";
+        limparBusca.hidden = true;
+        buscaGlobal.focus();
+        window.dispatchEvent(new CustomEvent("dashboard:search", { detail: { termo: "" } }));
     });
 
     function ehMobile() {
@@ -76,10 +82,8 @@
         aplicarEstado();
     });
 
+
     sidebar.querySelectorAll(".menu-item[href]").forEach(function (link) {
-        if (link.classList.contains("menu-notific")) {
-            link.addEventListener("click", function (evento) { evento.preventDefault(); });
-        }
         link.addEventListener("click", function () {
             if (ehMobile()) {
                 corpo.classList.remove("menu-aberto");

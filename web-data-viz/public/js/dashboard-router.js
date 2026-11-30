@@ -1,10 +1,12 @@
 (function () {
     var secoes = Array.from(document.querySelectorAll("[data-dashboard-view]"));
+    var filtrosCatalogo = document.querySelector(".dashboard-filtros");
     var titulos = {
         dashboard: "Dashboard - Início",
         insights: "Dashboard - Insights",
         desempenho: "Dashboard - Desempenho de Catálogo",
-        reviews: "FlixView - Reviews"
+        reviews: "FlixView - Reviews",
+        notificacoes: "Dashboard - Notificações"
     };
 
     function abrirPagina() {
@@ -17,7 +19,13 @@
             secao.setAttribute("aria-hidden", String(!ativa));
         });
 
-        document.body.classList.remove("pagina-dashboard", "pagina-insights", "pagina-desempenho", "pagina-reviews");
+        if (filtrosCatalogo) {
+            var exibirFiltros = pagina === "dashboard" || pagina === "desempenho";
+            filtrosCatalogo.hidden = !exibirFiltros;
+            filtrosCatalogo.setAttribute("aria-hidden", String(!exibirFiltros));
+        }
+
+        document.body.classList.remove("pagina-dashboard", "pagina-insights", "pagina-desempenho", "pagina-reviews", "pagina-notificacoes");
         document.body.classList.add("pagina-" + (pagina === "dashboard" ? "dashboard" : pagina));
 
         document.title = titulos[pagina];

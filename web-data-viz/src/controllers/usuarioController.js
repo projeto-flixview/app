@@ -331,6 +331,8 @@ function validarAcesso(req, res) {
 
 module.exports = {
     autenticar,
+    obterUsuarioAutenticado,
+    cargoPermitido,
     cadastrar,
     validarAcesso,
     solicitarRecuperacao,

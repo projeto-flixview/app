@@ -78,8 +78,25 @@ async function enviarCodigoAlteracaoEmail(usuario, codigo) {
     });
 }
 
+async function enviarNotificacaoDashboard(usuario, assunto, payload) {
+    var transporteAtivo = obterTransporte();
+    var nome = escaparHtml(usuario.nome || "");
+    var texto = Object.keys(payload || {}).map(function (chave) {
+        return chave + ": " + String(payload[chave] === null || payload[chave] === undefined ? "" : payload[chave]);
+    }).join("\n");
+    var html = texto.split("\n").map(function (linha) { return "<p>" + escaparHtml(linha) + "</p>"; }).join("");
+    await transporteAtivo.sendMail({
+        from: process.env.SMTP_FROM,
+        to: usuario.email,
+        subject: assunto + " | FlixView",
+        text: "Olá" + (usuario.nome ? " " + usuario.nome : "") + ",\n\n" + texto + "\n\nAcesse a Dashboard do FlixView para consultar os dados.",
+        html: "<div style=\"font-family:Arial,sans-serif;color:#222;max-width:600px;margin:auto\"><h1>FlixView</h1><p>Olá " + nome + ",</p>" + html + "<p>Consulte a Dashboard do FlixView para mais informações.</p></div>"
+    });
+}
+
 module.exports = {
     enviarRecuperacao: enviarRecuperacao,
     enviarAutorizacaoEmail: enviarAutorizacaoEmail,
-    enviarCodigoAlteracaoEmail: enviarCodigoAlteracaoEmail
+    enviarCodigoAlteracaoEmail: enviarCodigoAlteracaoEmail,
+    enviarNotificacaoDashboard: enviarNotificacaoDashboard
 };
