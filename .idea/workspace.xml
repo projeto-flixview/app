@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="c10a8f56-c650-4d9e-851c-da5b0b6e0424" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/web-data-viz/.env" beforeDir="false" afterPath="$PROJECT_DIR$/web-data-viz/.env" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web-data-viz/.env.dev" beforeDir="false" afterPath="$PROJECT_DIR$/web-data-viz/.env.dev" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web-data-viz/public/html/suporte.html" beforeDir="false" afterPath="$PROJECT_DIR$/web-data-viz/public/html/suporte.html" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_/Users/miguel/Documents/GitHub/FlixReview" value="3KWsPLLIMlOhjvd1EdfpR7RxTUa" />
+    </persistenceIdMap>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="5.971392349778278E-20" />
+      <entry key="MS500" value="2.8255045747320354E-4" />
+      <entry key="S2" value="0.3646455440883633" />
+      <entry key="S5" value="1.821978024066608" />
+      <entry key="S10" value="3.6599622623075496" />
+      <entry key="S30" value="15.256064708791062" />
+      <entry key="S60" value="30.854281263329952" />
+      <entry key="M2" value="48.43689473773372" />
+      <entry key="M5" value="71.00144844306126" />
+      <entry key="M10" value="92.257720844436" />
+      <entry key="M15" value="108.56279709912158" />
+      <entry key="M30" value="152.2119343772198" />
+      <entry key="H1" value="227.78629709728202" />
+      <entry key="H2" value="316.62622886132795" />
+      <entry key="H4" value="388.98320139736256" />
+      <entry key="D1" value="472.1456104843411" />
+      <entry key="W1" value="489.0890490602347" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0" />
+      <entry key="S60" value="1.0000000006125938" />
+      <entry key="M2" value="1.0000444945187483" />
+      <entry key="M5" value="1.0449226811167567" />
+      <entry key="M10" value="1.5160017324178565" />
+      <entry key="M15" value="2.257600561029954" />
+      <entry key="M30" value="4.79261205220684" />
+      <entry key="H1" value="9.208173010349872" />
+      <entry key="H2" value="14.251008782325862" />
+      <entry key="H4" value="18.29615384359392" />
+      <entry key="D1" value="22.904556588869806" />
+      <entry key="W1" value="23.83949061425982" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.03564886612088823" />
+      <entry key="MS500" value="0.5136247106895689" />
+      <entry key="S2" value="1.2102813823573482" />
+      <entry key="S5" value="2.755815489544712" />
+      <entry key="S10" value="4.6251953959409695" />
+      <entry key="S30" value="16.240441275736" />
+      <entry key="S60" value="31.84355198547818" />
+      <entry key="M2" value="49.429732892436704" />
+      <entry key="M5" value="72.04183634541421" />
+      <entry key="M10" value="93.7681601614767" />
+      <entry key="M15" value="110.81347242256754" />
+      <entry key="M30" value="156.99589275271322" />
+      <entry key="H1" value="236.9858480289065" />
+      <entry key="H2" value="330.8704963964657" />
+      <entry key="H4" value="407.27500451931616" />
+      <entry key="D1" value="495.04925440736713" />
+      <entry key="W1" value="512.9284038302789" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3Iq0gmFT7KMWMPibCBlakCnHeoM" />
+  <component name="ProjectSessionTemplates">
+    <option name="panelTemplate">
+      <template>
+        <option name="modeId" value="Agent" />
+        <option name="model">
+          <model>
+            <option name="modelType" value="builtin_id" />
+            <option name="modelValue" value="auto" />
+          </model>
+        </option>
+        <option name="targetType" value="BACKGROUND" />
+        <option name="worktreeMode" value="WORKSPACE" />
+      </template>
+    </option>
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/miguel/Documents/GitHub/FlixReview&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;onboarding.tips.debug.path&quot;: &quot;/Users/miguel/Documents/GitHub/FlixReview/teste/src/main/java/school/sptech/Main.java&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RunManager">
+    <configuration default="true" type="JetRunConfigurationType">
+      <module name="FlixReview" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
+      <module name="FlixReview" />
+      <option name="filePath" />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-63390994e64e-intellij.indexing.shared.core-IU-262.8665.337" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.8665.337" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="c10a8f56-c650-4d9e-851c-da5b0b6e0424" name="Changes" comment="" />
+      <created>1788476905008</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1788476905008</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>
