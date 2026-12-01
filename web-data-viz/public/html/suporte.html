@@ -1,11 +1,291 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suporte</title>
+    <title>Suporte & FAQ - FlixView</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/suporte.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/navbar-pages.css">
 </head>
+
 <body>
+<<<<<<< HEAD
     <!-- Pagina em construção, em breve estará disponível para você. -->
+=======
+    <header>
+        <div class="banner">
+            <h1 class="title-banner">SUPORTE</h1>
+            <p class="subtitle-banner">
+                Tire suas dúvidas sobre a plataforma, ou fale diretamente com a equipe FlixView.
+            </p>
+        </div>
+    </header>
+    <main>
+
+        <section class="contato-destaque">
+            <div class="contato-info">
+                <span class="contato-badge">Atendimento Oficial</span>
+                <h2>Fale com a FlixView</h2>
+                <p>
+                    Dúvidas sobre contratos, códigos de acesso, redefinição de credenciais ou parcerias comerciais? Nossa equipe responde prontamente através do canal oficial no Outlook:
+                </p>
+            </div>
+
+            <div class="contato-acoes">
+                <a href="mailto:flixview@sptech.school?subject=Suporte%20FlixView" 
+                   class="btn-copiar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                        <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                    Entrar em contato por email
+                </a>
+
+                <button type="button" class="btn-copiar" id="btnCopiarEmail" onclick="copiarEmail()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="textoCopiar">Copiar endereço de e-mail</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="secao-faq">
+            <div class="faq-header">
+                <span class="faq-tag">Tire suas dúvidas</span>
+                <h2>Perguntas Frequentes (FAQ)</h2>
+                <p>
+                    Reunimos aqui as dúvidas mais comuns sobre permissões de acesso, catálogo, dashboards e funcionamento do FlixView.
+                </p>
+
+                <div class="faq-search-wrapper">
+                    <input type="text" id="campoBuscaFaq" placeholder="Buscar dúvida (ex: código, senha, dashboard, catálogo...)" onkeyup="filtrarFaq()">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="faq-lista" id="listaFaq">
+
+                <div class="faq-item destaque">
+                    <button class="faq-pergunta" onclick="alternarFaq(this)">
+                        <span>Onde posso conseguir meu código de acesso?</span>
+                        <div class="faq-icone">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>
+                            Seu código de acesso foi fornecido no contrato. Caso encontre dificuldades para encontrá-lo, entre em contato pelo email <a href="mailto:flixview@sptech.school" class="link-destaque">flixview@sptech.school</a>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-pergunta" onclick="alternarFaq(this)">
+                        <span>Não possuo um código de acesso. Posso me cadastrar e usar a plataforma?</span>
+                        <div class="faq-icone">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>
+                            Sim! Na tela de cadastro, basta marcar a opção <strong>"Não possuo um código de acesso"</strong>. Sua conta será configurada automaticamente com o perfil de <strong>Usuário Comum</strong>, permitindo navegar livremente pelo catálogo de títulos, consultar detalhes, sinopses e notas.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-pergunta" onclick="alternarFaq(this)">
+                        <span>Quem tem permissão para acessar a Área de Usuário e os Dashboards?</span>
+                        <div class="faq-icone">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>
+                            A <strong>Área de Usuário</strong> e os <strong>Dashboards Analíticos</strong> (Desempenho de Catálogo, Insights, Reviews e KPIs) são recursos restritos aos usuários corporativos com códigos com permissões ativas (como Analistas de Conteúdo e Administradores). Usuários cadastrados como Usuário Comum têm acesso restrito e são direcionados para o catálogo público.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-pergunta" onclick="alternarFaq(this)">
+                        <span>O que é a FlixView e qual é o propósito do projeto?</span>
+                        <div class="faq-icone">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>
+                            A FlixView é uma plataforma web focada em inteligência de dados para o setor audiovisual. Ela unifica informações de catálogo, preferências de público e avaliações em tempo real, permitindo que produtoras, distribuidoras e executivos identifiquem tendências e oportunidades de mercado.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-pergunta" onclick="alternarFaq(this)">
+                        <span>De onde vêm os dados dos filmes e séries apresentados no catálogo?</span>
+                        <div class="faq-icone">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>
+                            Nosso sistema se integra com a API oficial do <strong>The Movie Database (TMDB)</strong>. Os títulos, sinopses, diretores, elenco, notas médias e popularidade são sincronizados diretamente com as bases mundiais de cinema e TV.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-pergunta" onclick="alternarFaq(this)">
+                        <span>Esqueci minha senha de acesso. Como posso recuperá-la?</span>
+                        <div class="faq-icone">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>
+                            Se você não consegue acessar sua conta, e já realizou o processo de "Esqueceu sua senha?", entre em contato com nosso suporte pelo endereço <a href="mailto:flixview@sptech.school?subject=Recupera%C3%A7%C3%A3o%20de%20Senha" class="link-destaque">flixview@sptech.school</a> informando o e-mail cadastrado para que nossa equipe faça a validação e redefinição com segurança.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-pergunta" onclick="alternarFaq(this)">
+                        <span>Como contratar ou solicitar uma demonstração corporativa do FlixView?</span>
+                        <div class="faq-icone">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>
+                            Para empresas interessadas em contratar a solução ou solicitar uma demonstração com dados reais, entre em contato direto pelo Outlook através do e-mail <a href="mailto:flixview@sptech.school?subject=Proposta%20Comercial%20FlixView" class="link-destaque">flixview@sptech.school</a>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-pergunta" onclick="alternarFaq(this)">
+                        <span>Como posso atualizar meus dados cadastrais ou alterar minha senha?</span>
+                        <div class="faq-icone">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </button>
+                    <div class="faq-resposta">
+                        <p>
+                            Usuários corporativos com permissão de acesso podem atualizar seu nome, cargo e senha acessando a página de <strong>Configurações</strong> dentro do menu do painel de dashboards.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <div class="top">
+            <a href="index.html">
+                <img src="../assets/imgs/Logo FlixView.png" alt="FlixView">
+            </a>
+            <span class="efeito">Sua próxima história começa aqui.</span>
+        </div>
+        <div class="mid">
+            <a href="./login-cadastro.html" class="link">EXPLORE</a>
+            <a href="./sobre.html" class="link">SOBRE NÓS</a>
+            <a href="./suporte.html" class="link">SUPORTE</a>
+        </div>
+        <div class="end">
+            <span class="creditos">© 2026 FlixView. Todos os direitos reservados. Este produto utiliza a TMDB API, mas não é endossado ou certificado pela TMDB.</span>
+        </div>
+    </footer>
+
+
+    <script src="../js/sessao.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script>
+
+        function alternarFaq(botao) {
+            var item = botao.closest(".faq-item");
+            var jaAberto = item.classList.contains("aberto");
+
+
+            var todosItens = document.querySelectorAll(".faq-item");
+            todosItens.forEach(function (el) {
+                el.classList.remove("aberto");
+            });
+
+
+            if (!jaAberto) {
+                item.classList.add("aberto");
+            }
+        }
+
+
+        function copiarEmail() {
+            var email = "flixview@sptech.school";
+            navigator.clipboard.writeText(email).then(function () {
+                var btn = document.getElementById("btnCopiarEmail");
+                var texto = document.getElementById("textoCopiar");
+
+                btn.classList.add("copiado");
+                texto.textContent = "✓ E-mail copiado!";
+
+                setTimeout(function () {
+                    btn.classList.remove("copiado");
+                    texto.textContent = "Copiar endereço de e-mail";
+                }, 3000);
+            }).catch(function () {
+                prompt("Copie o e-mail abaixo:", "flixview@sptech.school");
+            });
+        }
+
+
+        function filtrarFaq() {
+            var termo = document.getElementById("campoBuscaFaq").value.toLowerCase().trim();
+            var itens = document.querySelectorAll(".faq-item");
+
+            itens.forEach(function (item) {
+                var pergunta = item.querySelector(".faq-pergunta span").textContent.toLowerCase();
+                var resposta = item.querySelector(".faq-resposta p").textContent.toLowerCase();
+
+                if (pergunta.indexOf(termo) !== -1 || resposta.indexOf(termo) !== -1) {
+                    item.style.display = "block";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        }
+    </script>
+>>>>>>> 203bf0d1d0ce7f13b0eeeca4c888080a5650312a
 </body>
+
 </html>

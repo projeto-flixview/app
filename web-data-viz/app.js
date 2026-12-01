@@ -12,13 +12,17 @@ var indexRouter = require("./src/routes/index");
 var usuarioRouter = require("./src/routes/usuarios");
 var tituloRouter = require("./src/routes/titulos");
 var catalogoRoutes = require("./src/routes/catalogo");
+var dashboardRoutes = require("./src/routes/dashboard");
+var dashboardNotificationService = require("./src/services/dashboardNotificationService");
 
-app.use("/catalogos", catalogoRoutes);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use(cors());
+
+app.use("/catalogos", catalogoRoutes);
+app.use("/dashboard", dashboardRoutes);
 
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
@@ -26,6 +30,7 @@ app.use("/titulos", tituloRouter);
 
 
 app.listen(PORTA_APP, function () {
+    dashboardNotificationService.iniciar();
     console.log(`
   ███████╗██╗     ██╗██╗  ██╗    ██╗   ██╗██╗███████╗██╗    ██╗    ██╗
   ██╔════╝██║     ██║╚██╗██╔╝    ██║   ██║██║██╔════╝██║    ██║    ██║

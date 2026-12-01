@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FlixView</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="../js/sessao.js"></script>
+    <script>validarAcessoAreaUsuario();</script>
+</head>
+<body class="pagina-dashboard">
+    <main class="main-content" id="mainContent">
+        <header class="dashboard-page-header">
+            <p class="eyebrow">FLIXVIEW · ANÁLISE DO CATÁLOGO</p>
+            <h1>Dashboard</h1>
+        </header>
+
+        <section class="dashboard-filtros" aria-labelledby="filtrosTitle">
+            <div class="filtros-heading"><h2 id="filtrosTitle">Filtros</h2><button type="button" id="limparFiltros" class="botao-secundario">Limpar filtros</button></div>
+            <div class="filtros-grid">
+                <label>Gênero<select id="filtroGenero"><option value="">Todos</option></select></label>
+                <label>Ano inicial<select id="filtroAnoInicio"><option value="">Todos</option></select></label>
+                <label>Ano final<select id="filtroAnoFim"><option value="">Todos</option></select></label>
+                <label>Nota mínima<input id="filtroNotaMin" type="number" min="0" max="10" step="0.1" placeholder="0"></label>
+                <label>Nota máxima<input id="filtroNotaMax" type="number" min="0" max="10" step="0.1" placeholder="10"></label>
+                <label>Popularidade mínima<input id="filtroPopularidadeMin" type="number" min="0" step="0.1" placeholder="Sem mínimo"></label>
+                <label>Popularidade máxima<input id="filtroPopularidadeMax" type="number" min="0" step="0.1" placeholder="Sem máximo"></label>
+            </div>
+            <p id="estadoDashboard" class="dashboard-status" role="status" aria-live="polite">Carregando dados do catálogo…</p>
+            <p id="erroDashboard" class="dashboard-error" role="alert" hidden></p>
+        </section>
+
+
+
+
+        <section class="dashboard-container dashboard-view" data-dashboard-view="dashboard" aria-labelledby="dashboardTitle">
+
+            <h1 id="dashboardTitle">Visão geral</h1>
+            <section class="cards dashboard-kpis" aria-label="Indicadores do catálogo">
+                <article class="kpi-card destaque"><span>Quantidade de títulos</span><strong id="kpiTitulos">—</strong></article>
+                <article class="kpi-card"><span>Nota média</span><strong id="kpiNotaMedia">—</strong></article>
+                <article class="kpi-card"><span>Popularidade média</span><strong id="kpiPopularidade">—</strong></article>
+                <article class="kpi-card"><span>Total de avaliações</span><strong id="kpiAvaliacoes">—</strong></article>
+            </section>
+
+            <section class="dashboard-analise-grid">
+                <article class="analise-bloco">
+                    <header class="analise-heading"><h2>Popularidade × avaliação</h2><p>Medianas calculadas no recorte atual; títulos sem dados suficientes não são classificados.</p></header>
+                    <p id="limitesQuadrantes" class="metricas-contexto">Aguardando dados…</p>
+                    <div class="dashboard-chart-wrap"><canvas id="graficoDispersao" role="img" aria-label="Gráfico de dispersão de popularidade e avaliação por título"></canvas></div>
+                    <p id="semPontos" class="estado-vazio" hidden>Não há títulos com os dados necessários para compor os quadrantes neste recorte.</p>
+                </article>
+                <article class="analise-bloco">
+                    <header class="analise-heading"><h2>Análise por gênero</h2><p>Média de avaliação e quantidade de títulos por gênero no recorte atual.</p></header>
+                    <div class="dashboard-chart-wrap grafico-generos-wrap"><canvas id="graficoGeneros" role="img" aria-label="Média de avaliação por gênero"></canvas></div>
+                    <div class="table-placeholder tabela-analitica-wrap"><table class="tabela-analitica">
+                        <thead><tr><th>Gênero</th><th>Média de avaliação</th><th>Títulos</th></tr></thead>
+                        <tbody id="tabelaGeneros"><tr><td colspan="3">Carregando…</td></tr></tbody>
+                    </table></div>
+                </article>
+            </section>
+
+            <section class="analise-bloco bloco-atencao">
+                <header class="analise-heading"><h2>Títulos que merecem atenção</h2><p>A categoria estratégica usa os mesmos limites e critérios do gráfico de dispersão.</p></header>
+                <div class="table-placeholder tabela-analitica-wrap"><table class="tabela-analitica">
+                    <thead><tr><th>Título</th><th>Popularidade</th><th>Avaliação</th><th>Gênero</th><th>Categoria estratégica</th></tr></thead>
+                    <tbody id="tabelaAtencao"><tr><td colspan="5">Carregando…</td></tr></tbody>
+                </table></div>
+            </section>
+        </section>
+
+        <section class="dashboard-container dashboard-view" data-dashboard-view="insights" aria-labelledby="insightsTitle" hidden>
+            <h1 id="insightsTitle">Insights</h1>
+            <p class="page-description">Análises identificadas nos dados do catálogo para os filtros selecionados. Categorias sem evidências não geram cartões.</p>
+            <div id="insightsAtuais" class="insights-grid" aria-live="polite"><p class="estado-vazio">Carregando insights…</p></div>
+
+            <section class="historico-insights" aria-labelledby="historicoTitle">
+                <div class="analise-heading"><h2 id="historicoTitle">Histórico de insights</h2><p>Ativos refletem a análise mais recente do mesmo recorte. Resolvidos permanecem no histórico.</p></div>
+                <div class="historico-filtros">
+                    <label>Categoria<select id="historicoCategoria"><option value="">Todas</option><option>Positivo</option><option>Alerta</option><option>Oportunidade</option><option>Risco</option></select></label>
+                    <label>Status<select id="historicoStatus"><option value="">Ativos e resolvidos</option><option value="ATIVO">Ativos</option><option value="RESOLVIDO">Resolvidos</option></select></label>
+                    <label>Identificados a partir de<input id="historicoDataInicio" type="date"></label>
+                    <label>Identificados até<input id="historicoDataFim" type="date"></label>
+                    <label>Ordenar por data<select id="historicoOrdem"><option value="desc">Mais recentes</option><option value="asc">Mais antigos</option></select></label>
+                </div>
+                <p id="estadoHistorico" class="dashboard-status" role="status"></p>
+                <div class="table-placeholder tabela-analitica-wrap"><table class="tabela-analitica">
+                    <thead><tr><th>Data identificada</th><th>Categoria</th><th>Insight</th><th>Status</th><th>Métricas e recorte</th></tr></thead>
+                    <tbody id="tabelaHistorico"><tr><td colspan="5">Carregando…</td></tr></tbody>
+                </table></div>
+            </section>
+        </section>
+
+        <section class="dashboard-container dashboard-view notificacoes-view" data-dashboard-view="notificacoes" aria-labelledby="notificacoesTitle" hidden>
+            <header class="page-header"><h1 id="notificacoesTitle">Notificações por e-mail</h1><p class="page-description">Escolha quais eventos reais do FlixView deseja receber no endereço cadastrado na sua conta.</p></header>
+            <p id="estadoNotificacoes" class="dashboard-status" role="status" aria-live="polite">Carregando preferências…</p>
+            <p id="erroNotificacoes" class="dashboard-error" role="alert" hidden></p>
+            <section class="notification-section"><h2>Eventos automáticos</h2>
+                <label class="notification-option"><span><strong>Processamento concluído</strong><small>Resumo de processamento registrado pelo serviço integrado.</small></span><input type="checkbox" data-notification-pref="PROCESSAMENTO_CONCLUIDO"></label>
+                <label class="notification-option"><span><strong>Falha no processamento</strong><small>Falha registrada pelo serviço integrado, sem dados sensíveis.</small></span><input type="checkbox" data-notification-pref="FALHA_PROCESSAMENTO"></label>
+                <label class="notification-option"><span><strong>Catálogo atualizado</strong><small>Sincronização de títulos concluída no catálogo FlixView.</small></span><input type="checkbox" data-notification-pref="CATALOGO_ATUALIZADO"></label>
+            </section>
+            <section class="notification-section"><h2>Criar notificações</h2><p class="page-description">Receba um e-mail quando novas análises reais forem identificadas nessas categorias.</p>
+                <label class="notification-option"><span><strong>Positivo</strong><small>Resultados favoráveis identificados na análise.</small></span><input type="checkbox" data-insight-pref="Positivo"></label>
+                <label class="notification-option"><span><strong>Alerta</strong><small>Situações que merecem atenção ou acompanhamento.</small></span><input type="checkbox" data-insight-pref="Alerta"></label>
+                <label class="notification-option"><span><strong>Risco</strong><small>Situações que podem representar resultados desfavoráveis.</small></span><input type="checkbox" data-insight-pref="Risco"></label>
+                <label class="notification-option"><span><strong>Oportunidade</strong><small>Possibilidades de melhoria ou aproveitamento do catálogo.</small></span><input type="checkbox" data-insight-pref="Oportunidade"></label>
+            </section>
+            <button type="button" id="salvarNotificacoes" class="notification-save">Salvar preferências</button>
+        </section>
+
+        <section class="dashboard-container dashboard-view" data-dashboard-view="desempenho" aria-labelledby="desempenhoTitle" hidden>
+            <h1 id="desempenhoTitle">Desempenho do catálogo</h1>
+            <article class="analise-bloco">
+                <header class="analise-heading"><h2>Distribuição de popularidade e avaliação</h2><p>Os pontos e limites refletem os filtros aplicados na área superior.</p></header>
+                <p id="limitesQuadrantesDesempenho" class="metricas-contexto">Aguardando dados…</p>
+                <div class="dashboard-chart-wrap chart-desempenho"><canvas id="graficoDesempenho" role="img" aria-label="Distribuição de popularidade e avaliação"></canvas></div>
+                <p id="semPontosDesempenho" class="estado-vazio" hidden>Sem dados suficientes para calcular os quadrantes neste recorte.</p>
+            </article>
+        </section>
+
+        <section class="dashboard-container dashboard-view reviews-view" data-dashboard-view="reviews" aria-labelledby="reviewsPageTitle" hidden>
+            <header class="page-header">
+                <h1 id="reviewsPageTitle">Reviews</h1>
+                <p class="page-description">Avaliações registradas no banco para os títulos do catálogo.</p>
+            </header>
+            <form id="formBuscaReviews" class="review-search" role="search">
+                <label for="reviewsBusca">Buscar pelo título</label>
+                <div class="review-search-control"><span class="search-icon" aria-hidden="true"></span><input id="reviewsBusca" placeholder="Nome do filme ou série"><button type="submit">Buscar reviews</button></div>
+            </form>
+            <p id="estadoReviews" class="dashboard-status" role="status" aria-live="polite">Carregando reviews…</p>
+            <p id="erroReviews" class="dashboard-error" role="alert" hidden></p>
+            <div id="listaReviews" class="reviews-list"><p class="estado-vazio">Carregando…</p></div>
+            <button type="button" id="maisReviews" class="botao-secundario" hidden>Carregar mais</button>
+        </section>
+    </main>
+
+    <script src="../js/dashboard-shell.js"></script>
+    <script src="../js/dashboard-router.js"></script>
+    <script src="../js/dashboard-analytics.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>

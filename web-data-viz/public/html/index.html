@@ -5,27 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FlixView</title>
     <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/navbar-pages.css">
 </head>
 <body>
     
     <header>
-         <nav class="navbar">
-            <div class="left">
-                <a href="" >
-                <img src="../assets/imgs/Logo FlixView.png" alt="" class="logo">
-                </a>
-
-                <a href="index.html" class="link">Início</a>
-                <a href="./catalogo.html" class="link">Titulos</a>
-                <a href="./sobre.html" class="link">Sobre</a>
-            </div>
-
-            <div class="right">
-                <a href="./login-cadastro.html" id="botaoCadastrar"><button class="signup">Cadastrar</button></a>
-                <a href="./login-cadastro.html" id="botaoEntrar"><button class="login">Entrar</button></a>
-                <button class="login" id="botaoSair" onclick="limparSessao()">Sair</button>
-            </div>
-        </nav>
         <div class="banner">
             <span class="title-banner">
                 UMA NOVA VISÃO SOBRE O CONTEÚDO
@@ -56,7 +41,7 @@
                     </div>
 
                     <div class="link">
-                        <a href="../html/catalogo.html">Explorar</a>
+                        <a href="./catalogo.html">Explorar</a>
                     </div>
                     
                 </div>
@@ -75,7 +60,7 @@
                     </div>
 
                     <div class="link">
-                        <a href="../html/login-cadastro.html">Conhecer a Solução</a>
+                        <a href="./login-cadastro.html">Conhecer a Solução</a>
                     </div>
                     
                 </div>  
@@ -131,30 +116,13 @@
         <div class="mid">
             <a href="./login-cadastro.html" class="link">EXPLORE</a>
             <a href="./sobre.html" class="link">SOBRE NÓS</a>
-            <a href="./login-cadastro.html" class="link">SUPORTE</a>
+            <a href="./suporte.html" class="link">SUPORTE</a>
         </div>
         <div class="end">
             <span class="creditos">© 2026 FlixView. Todos os direitos reservados.  Este produto utiliza a TMDB API, mas não é endossado ou certificado pela TMDB.</span>
         </div>
     </footer>
 </body>
-</html>
 <script src="../js/sessao.js"></script>
-<script>
-        window.onload = function () {
-        controlarBotoes();
-    };
-
-    function controlarBotoes() {
-    if (validarSessao()) {
-        document.getElementById("botaoCadastrar").style.display = "none";
-        document.getElementById("botaoEntrar").style.display = "none";
-        document.getElementById("botaoSair").style.display = "block";
-    } else {
-        document.getElementById("botaoCadastrar").style.display = "block";
-        document.getElementById("botaoEntrar").style.display = "block";
-        document.getElementById("botaoSair").style.display = "none";
-    }
-} 
-
-</script>
+<script src="../js/navbar.js"></script>
+</html>

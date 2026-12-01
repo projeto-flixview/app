@@ -45,7 +45,7 @@ a {
    BASE: DESKTOP 1920x1080
    ========================================================= */
 
-.navbar {
+.legacy-navbar {
     display: flex;
     width: 100%;
     height: 97px;
@@ -296,7 +296,7 @@ main {
    ========================================================= */
 
 @media (min-width: 901px) and (max-width: 1440px) {
-    .navbar {
+    .legacy-navbar {
         height: 69px;
 
         .left {
@@ -396,7 +396,7 @@ main {
    ========================================================= */
 
 @media (max-width: 900px) {
-    .navbar {
+    .legacy-navbar {
         height: 9vh;
     }
 
@@ -412,7 +412,7 @@ main {
 }
 
 @media (max-width: 600px) {
-    .navbar {
+    .legacy-navbar {
         height: 60px;
         padding: 0 12px;
 
@@ -515,7 +515,7 @@ main {
 }
 
 @media (max-width: 380px) {
-    .navbar .left .link {
+    .legacy-navbar .left .link {
         display: none;
     }
 

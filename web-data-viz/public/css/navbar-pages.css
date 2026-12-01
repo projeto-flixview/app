@@ -1,0 +1,26 @@
+/* Usa em todas as páginas as regras de navbar definidas em suporte.css. */
+body:not([data-navbar-position="flow"]) .navbar {
+    top: 0;
+}
+
+body[data-navbar-position="flow"] header {
+    height: auto;
+    background-color: transparent;
+}
+
+body[data-navbar-position="flow"] .navbar {
+    position: static;
+    z-index: auto;
+}
+
+body[data-navbar-position="flow"] .navbar .left .link { color: white; }
+body[data-navbar-position="flow"] .navbar .left .link:hover,
+body[data-navbar-position="flow"] .navbar .left .link.ativo { color: var(--vermelho-padrao); }
+
+body[data-navbar-position="flow"] main {
+    padding-top: 40px;
+}
+
+@media (max-width: 600px) {
+    body[data-navbar-position="flow"] main { padding-top: 24px; }
+}

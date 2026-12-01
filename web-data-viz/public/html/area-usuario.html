@@ -1,75 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FlixView</title>
+    <title>Área do Usuário | FlixView</title>
     <link rel="stylesheet" href="../css/area-usuario.css">
 </head>
-
 <body>
-    <header>
-        <nav class="navbar">
-            <div class="left">
-                <div class="logo">
-                    <img src="../assets/imgs/Logo FlixView.png" alt="" class="img_logo">
-                </div>
-
-                <a href="./index.html" class="link">Início</a>
-                <a href="./sobre.html" class="link">Sobre</a>
-                <a href="./area-usuario.html" class="link">Painel</a>
-            </div>
+    <aside class="sidebar">
+        <a class="brand" href="./index.html"><img src="../assets/imgs/Logo FlixView.png" alt="FlixView"></a>
+        <nav aria-label="Navegação da Área do Usuário">
+            <a href="#painel" class="nav-item ativo" data-tela="painel"><span aria-hidden="true"><img class="icone-padrao" src="../assets/icon/painel-branco.png" alt=""><img class="icone-selecionado" src="../assets/icon/painel-vermelho.png" alt=""></span>Painel</a>
+            <a href="./dashboard.html" class="nav-item"><span aria-hidden="true"><img class="icone-padrao" src="../assets/icon/dash_branca.png" alt=""><img class="icone-selecionado" src="../assets/icon/dash_vermelha.png" alt=""></span>Dashboard</a>
+            <a href="#suporte" class="nav-item" data-tela="suporte"><span aria-hidden="true"><img class="icone-padrao" src="../assets/icon/suporte-branco.png" alt=""><img class="icone-selecionado" src="../assets/icon/suporte-vermelho.png" alt=""></span>Suporte</a>
+            <a href="#configuracoes" class="nav-item" data-tela="configuracoes"><span aria-hidden="true"><img class="icone-padrao" src="../assets/icon/engrenagem_branca.png" alt=""><img class="icone-selecionado" src="../assets/icon/engrenagem_vermelha.png" alt=""></span>Configurações</a>
         </nav>
-    </header>
+        <button class="sair" id="btn-sair"><span aria-hidden="true">↪</span>Sair</button>
+    </aside>
 
+    <main class="conteudo">
+        <section id="tela-painel" class="tela">
+            <header class="cabecalho">
+                <div class="avatar" aria-hidden="true"><span>●</span></div>
+                <div><p class="sobrelinha">Área do Usuário</p><h1 id="boas-vindas">Olá</h1></div>
+            </header>
+            <section class="secao-conta" aria-labelledby="titulo-conta">
+                <div class="titulo-secao">
+                    <div><p class="sobrelinha">Seu perfil</p><h2 id="titulo-conta">Dados da conta</h2></div>
+                    <button class="icone-editar" id="btn-editar" type="button" aria-label="Editar dados da conta" title="Editar dados">✎</button>
+                </div>
+                <form id="form-conta">
+                    <div class="campo"><label for="nome">Nome do usuário</label><input id="nome" name="nome" type="text" maxlength="100" disabled></div>
+                    <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" maxlength="150" disabled></div>
+                    <div class="campo"><label for="cargo">Cargo</label><input id="cargo" name="cargo" type="text" disabled></div>
+                    <div class="acoes-edicao" id="acoes-edicao" hidden><button class="botao primario" type="submit">Salvar</button><button class="botao secundario" id="btn-cancelar" type="button">Cancelar</button></div>
+                </form>
+                <p class="mensagem" id="mensagem-conta" role="status"></p>
+                <form id="form-codigo-email" class="confirmacao-email" hidden>
+                    <p id="status-email-pendente" class="descricao-email"></p>
+                    <div class="campo"><label for="codigo-email">Código enviado ao novo e-mail</label><input id="codigo-email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
+                    <button class="botao primario" type="submit">Confirmar novo e-mail</button>
+                    <p class="mensagem" id="mensagem-codigo-email" role="status"></p>
+                </form>
+            </section>
+        </section>
 
-    <section class="faixa">
-        <div class="caixa-icone">
-            <img src="../assets/icon/user.png" alt="icone de Usuario">
-        </div>
-        <span class="intro" id="nomeUsuario">
-            Olá, Usuário
-        </span>
-    </section>
+        <section id="tela-suporte" class="tela" hidden>
+            <header class="cabecalho simples">
+                <div><p class="sobrelinha">Estamos aqui para ajudar</p><h1>Suporte</h1></div>
+            </header>
+            <section class="secao-config secao-suporte" aria-labelledby="titulo-form-suporte">
+                <h2 id="titulo-form-suporte">Como podemos ajudar?</h2>
+                <p class="orientacao-suporte">Descreva o problema encontrado. Seu aplicativo de e-mail será aberto para que você revise e envie a mensagem.</p>
+                <form id="form-suporte" class="form-suporte" novalidate>
+                    <div class="campo">
+                        <label for="assunto-suporte">Assunto</label>
+                        <input id="assunto-suporte" name="assunto" type="text" minlength="3" maxlength="120" required>
+                    </div>
+                    <div class="campo">
+                        <label for="descricao-suporte">Descrição do problema</label>
+                        <textarea id="descricao-suporte" name="descricao" minlength="10" maxlength="5000" rows="8" required></textarea>
+                    </div>
+                    <p class="mensagem" id="mensagem-suporte" role="status"></p>
+                    <button class="botao primario" type="submit">Enviar</button>
+                </form>
+            </section>
+        </section>
 
-    <section class="container-cards">
-        <a href="./dashboard _inicio.html" class="card card1">
-            <img src="../assets/icon/dash_branca.png" alt="Dashboard">
-            <Span><b>DASHBOARD</b></Span>
-        </a>
-
-        <a href="." class="card card2">
-            <img src="../assets/icon/search.png" alt="icone Reviews">
-            <span><b>REVIEWS</b></span>
-        </a>
-
-        <a href="./suporte.html" class="card card3">
-            <img src="../assets/icon/icon-suporte.png" alt="icone Suporte">
-            <span><b>SUPORTE</b></span>
-        </a>
-    </section>
-
-    <section class="container-texto">
-        <span class="texto texto1">
-            Acompanhe indicadores, avaliações e interesses para obter uma visão mais completa do desempenho do catálogo.
-        </span>
-
-        <span class="texto texto2">
-            Explore o catálogo, encontre conteúdos e descubra informações relevantes sobre os títulos.
-        </span>
-
-        <span class="texto texto3">
-            Encontre ajuda para utilizar a plataforma, esclarecer dúvidas e solucionar problemas.
-        </span>
-    </section>
+        <section id="tela-configuracoes" class="tela" hidden>
+            <header class="cabecalho simples"><div><p class="sobrelinha">Preferências da conta</p><h1>Configurações</h1></div></header>
+            <section class="secao-config" aria-labelledby="titulo-senha">
+                <div class="titulo-secao"><div><p class="sobrelinha">Segurança</p><h2 id="titulo-senha">Senha</h2></div></div>
+                <button class="link-acao" id="btn-mudar-senha" type="button">＋ <span>Mudar senha</span></button>
+                <form id="form-senha" hidden>
+                    <div class="campo"><label for="senha-atual">Senha atual</label><input id="senha-atual" type="password" autocomplete="current-password" required></div>
+                    <div class="campo"><label for="senha-nova">Nova senha</label><input id="senha-nova" type="password" minlength="5" maxlength="50" autocomplete="new-password" required></div>
+                    <div class="campo"><label for="senha-confirmar">Confirmar nova senha</label><input id="senha-confirmar" type="password" minlength="5" maxlength="50" autocomplete="new-password" required></div>
+                    <a class="esqueci-senha" href="./recuperacao-senha.html">Esqueci minha senha</a>
+                    <div class="acoes-edicao"><button class="botao primario" type="submit">Atualizar senha</button><button class="botao secundario" id="btn-cancelar-senha" type="button">Cancelar</button></div>
+                </form>
+                <p class="mensagem" id="mensagem-senha" role="status"></p>
+            </section>
+            <section class="secao-config" aria-labelledby="titulo-sessao"><p class="sobrelinha">Acesso</p><h2 id="titulo-sessao">Sessão</h2><button class="link-acao" id="btn-sair-config" type="button">↪ <span>Sair</span></button></section>
+            <section class="secao-config perigo" aria-labelledby="titulo-excluir"><p class="sobrelinha">Ação permanente</p><h2 id="titulo-excluir">Excluir conta</h2><p>Essa ação remove sua conta e não pode ser desfeita.</p><button class="botao excluir" id="btn-excluir" type="button">Excluir minha conta</button></section>
+        </section>
+    </main>
+    <script src="../js/area-usuario.js"></script>
 </body>
-
 </html>
-<script>
-    var nomeUsuario = sessionStorage.getItem("NOME_USUARIO");
-
-    if (nomeUsuario) {
-        document.getElementById("nomeUsuario").textContent = "Olá, " + nomeUsuario;
-    }
-</script>
