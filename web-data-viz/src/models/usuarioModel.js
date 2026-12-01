@@ -58,6 +58,7 @@ async function excluirConta(idUsuario) {
         await conexao.beginTransaction();
         await conexao.execute("DELETE FROM recuperacaoSenha WHERE fkUsuario = ?;", [idUsuario]);
         await conexao.execute("DELETE FROM emailAlteracao WHERE fkUsuario = ?;", [idUsuario]);
+        await conexao.execute("DELETE FROM preset_catalogo WHERE fkUsuario = ?;", [idUsuario]);
         await conexao.execute("DELETE FROM usuario WHERE idUsuario = ?;", [idUsuario]);
         await conexao.commit();
     } catch (erro) {

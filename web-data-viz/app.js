@@ -13,6 +13,7 @@ var usuarioRouter = require("./src/routes/usuarios");
 var tituloRouter = require("./src/routes/titulos");
 var catalogoRoutes = require("./src/routes/catalogo");
 var dashboardRoutes = require("./src/routes/dashboard");
+var presetRouter = require("./src/routes/presets");
 var dashboardNotificationService = require("./src/services/dashboardNotificationService");
 
 app.use(express.json());
@@ -23,6 +24,7 @@ app.use(cors());
 
 app.use("/catalogos", catalogoRoutes);
 app.use("/dashboard", dashboardRoutes);
+app.use("/presets", presetRouter);
 
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);

@@ -19,11 +19,12 @@
         <div class="logo"><a href="./index.html" aria-label="FlixView - Início"><img src="../assets/imgs/Logo FlixView.png" alt="FlixView"></a></div>
         <form class="search-box dashboard-global-search" role="search"><span class="search-icon" aria-hidden="true"></span><input type="search" aria-label="Pesquisar na Dashboard" placeholder="Buscar" autocomplete="off"><button type="button" class="search-clear" aria-label="Limpar pesquisa" hidden>&times;</button><div class="dashboard-search-results" role="status" aria-live="polite" hidden></div></form>
         <nav class="menu" aria-label="Navegação da Dashboard">
-            <a href="#dashboard" class="menu-item menu-dashboard" data-pagina="dashboard"><span class="menu-icon" aria-hidden="true"></span><span>Dashboard</span></a>
-            <a href="#insights" class="menu-item menu-insights" data-pagina="insights"><span class="menu-icon" aria-hidden="true"></span><span>Insights</span></a>
-            <a href="#desempenho" class="menu-item menu-desempenho" data-pagina="desempenho"><span class="menu-icon" aria-hidden="true"></span><span>Desempenho de Catálogo</span></a>
-            <a href="#reviews" class="menu-item menu-reviews" data-pagina="reviews"><span class="menu-icon" aria-hidden="true"></span><span>Reviews</span></a>
-            <a href="#notificacoes" class="menu-item menu-notific" aria-label="Notificações" title="Notificações"><span class="menu-icon" aria-hidden="true"></span><span>Notificações</span></a>
+            <a href="./dashboard.html#dashboard" class="menu-item menu-dashboard" data-pagina="dashboard"><span class="menu-icon" aria-hidden="true"></span><span>Dashboard</span></a>
+            <a href="./dashboard.html#insights" class="menu-item menu-insights" data-pagina="insights"><span class="menu-icon" aria-hidden="true"></span><span>Insights</span></a>
+            <a href="./dashboard.html#desempenho" class="menu-item menu-desempenho" data-pagina="desempenho"><span class="menu-icon" aria-hidden="true"></span><span>Desempenho de Catálogo</span></a>
+            <a href="./dashboard.html#reviews" class="menu-item menu-reviews" data-pagina="reviews"><span class="menu-icon" aria-hidden="true"></span><span>Reviews</span></a>
+            <a href="./dashboard.html#notificacoes" class="menu-item menu-notific" aria-label="Notificações" title="Notificações"><span class="menu-icon" aria-hidden="true"></span><span>Notificações</span></a>
+            <a href="./dashboard_presets.html" class="menu-item menu-presets"><span class="menu-icon" aria-hidden="true"></span><span>Meus presets</span></a>
             <a href="./area-usuario.html" class="menu-item menu-voltar"><span class="menu-icon" aria-hidden="true">‹</span><span>Área do Usuário</span></a>
         </nav>`;
 

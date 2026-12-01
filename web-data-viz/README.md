@@ -123,6 +123,10 @@ Configure o envio SMTP no `.env` usando `.env.example` como referência: `SMTP_H
 
 O link de recuperação expira em 30 minutos. A tabela `recuperacaoSenha` já existe em `src/database/script-tabelas.sql`; a coluna `token` armazena SHA-256 do token e nunca seu valor original. Não é necessária alteração do schema para uma instalação que já tenha essa tabela. Senhas novas e redefinidas usam scrypt; senhas antigas em texto puro são convertidas para scrypt no primeiro login bem-sucedido.
 
+## Presets do catálogo
+
+A área **Presets de colunas** permite que usuários com acesso à Dashboard salvem conjuntos personalizados e visualizem uma prévia do catálogo. A tabela `preset_catalogo` está incluída em `src/database/script-tabelas.sql`. Em bancos existentes sem essa tabela, aplique `src/database/presets.sql`; se a tabela já existir com índice único em `fkUsuario`, aplique `src/database/presets-multiplos.sql` para permitir mais de um preset por usuário. As rotas `/presets` exigem uma sessão autenticada de Dashboard e limitam cada usuário aos próprios presets.
+
 
 ## Notifica??es da Dashboard
 

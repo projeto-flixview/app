@@ -1092,7 +1092,10 @@ body .dashboard-sidebar .menu-icon {
 body .dashboard-sidebar .menu-dashboard .menu-icon { background-image: url('../assets/icon/dash_branca.png'); }
 body .dashboard-sidebar .menu-insights .menu-icon { background-image: url('../assets/icon/lampada_branca.png'); }
 body .dashboard-sidebar .menu-desempenho .menu-icon { background-image: url('../assets/icon/catalogo_branco.png'); }
+body .dashboard-sidebar .menu-presets .menu-icon { background-image: url('../assets/icon/catalogo_branco.png'); }
 body .dashboard-sidebar .menu-reviews .menu-icon { background-image: url('../assets/icon/review-branco.png'); }
+body .dashboard-sidebar .menu-presets:hover .menu-icon,
+body .dashboard-sidebar .menu-presets.active .menu-icon { background-image: url('../assets/icon/catalogo_vermelho.png'); }
 body .dashboard-sidebar .menu-notific .menu-icon { background-image: url('../assets/icon/sino-branco.png'); }
 body .dashboard-sidebar .menu-voltar .menu-icon { color: #fff; font: 32px/20px Inter, Arial, sans-serif; text-align: center; }
 body .dashboard-sidebar .menu-dashboard:hover .menu-icon,

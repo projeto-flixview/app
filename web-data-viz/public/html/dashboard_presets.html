@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Presets de colunas</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/dashboard_presets.css">
+    <script src="../js/sessao.js"></script>
+    <script>
+        validarAcessoAreaUsuario();
+    </script>
+    <script src="../js/dashboard_presets.js" defer></script>
+</head>
+<body class="pagina-presets">
+    <main class="main-content">
+        <div class="dashboard-container preset-container">
+            <header class="preset-header">
+                <p class="preset-eyebrow">CATÁLOGO</p>
+                <h1>PRESETS DE COLUNAS</h1>
+                <p>Crie conjuntos de colunas e selecione qual deles quer usar na prévia do catálogo.</p>
+            </header>
+
+            <section class="preset-saved" aria-labelledby="savedPresetsTitle">
+                <div class="saved-header">
+                    <h2 id="savedPresetsTitle">Presets salvos</h2>
+                    <button id="newPreset" type="button">Criar novo preset</button>
+                </div>
+                <p id="savedPresetsEmpty" hidden>Você ainda não salvou nenhum preset.</p>
+                <ul id="savedPresetsList" class="saved-presets-list"></ul>
+            </section>
+
+            <form id="presetForm" class="preset-form">
+                <label for="presetName">Nome do preset</label>
+                <input id="presetName" name="nome" type="text" maxlength="100" placeholder="Ex.: Filmes para analisar" required>
+
+                <fieldset>
+                    <legend>Colunas da tabela</legend>
+                    <div class="preset-columns" id="presetColumns"></div>
+                </fieldset>
+
+                <div class="preset-actions">
+                    <button class="preset-save" id="savePreset" type="submit">Criar preset</button>
+                    <button class="preset-delete" id="deletePreset" type="button" hidden>Excluir preset</button>
+                </div>
+            </form>
+
+            <p class="preset-message" id="presetMessage" role="status">Carregando seu preset e o catálogo...</p>
+
+            <section class="preset-preview" aria-labelledby="previewTitle">
+                <div class="preview-header">
+                    <h2 id="previewTitle">Prévia do catálogo</h2>
+                    <span id="previewCount"></span>
+                </div>
+                <div class="preset-table-wrap">
+                    <table class="preset-table">
+                        <thead id="presetTableHead"></thead>
+                        <tbody id="presetTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="../js/dashboard-shell.js"></script>
+</body>
+</html>
