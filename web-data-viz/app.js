@@ -14,7 +14,6 @@ var tituloRouter = require("./src/routes/titulos");
 var catalogoRoutes = require("./src/routes/catalogo");
 var dashboardRoutes = require("./src/routes/dashboard");
 var presetRouter = require("./src/routes/presets");
-var dashboardNotificationService = require("./src/services/dashboardNotificationService");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -32,7 +31,6 @@ app.use("/titulos", tituloRouter);
 
 
 app.listen(PORTA_APP, function () {
-    dashboardNotificationService.iniciar();
     console.log(`
   ███████╗██╗     ██╗██╗  ██╗    ██╗   ██╗██╗███████╗██╗    ██╗    ██╗
   ██╔════╝██║     ██║╚██╗██╔╝    ██║   ██║██║██╔════╝██║    ██║    ██║

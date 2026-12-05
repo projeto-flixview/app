@@ -56,30 +56,4 @@ async function enfileirarEvento(evento) {
     return usuarios.length;
 }
 
-async function reservarPendentes(limite) {
-    var conexao = await database.obterConexao();
-    try {
-        await conexao.beginTransaction();
-        await conexao.execute(`UPDATE dashboard_notification_outbox SET status = 'PENDENTE'
-            WHERE status = 'ENVIANDO' AND criado_em < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 15 MINUTE)`);
-        var [rows] = await conexao.execute(`SELECT o.id, o.idUsuario, o.event_key, o.assunto, o.payload, u.email
-            FROM dashboard_notification_outbox o INNER JOIN usuario u ON u.idUsuario = o.idUsuario
-            WHERE o.status IN ('PENDENTE','FALHA') AND o.proxima_tentativa <= CURRENT_TIMESTAMP
-            ORDER BY o.id LIMIT ? FOR UPDATE SKIP LOCKED`, [limite]);
-        if (rows.length) {
-            await conexao.query(`UPDATE dashboard_notification_outbox SET status = 'ENVIANDO', tentativas = tentativas + 1 WHERE id IN (${rows.map(function () { return "?"; }).join(",")})`, rows.map(function (r) { return r.id; }));
-        }
-        await conexao.commit();
-        return rows;
-    } catch (erro) { await conexao.rollback(); throw erro; }
-    finally { conexao.release(); }
-}
-
-function concluirEnvio(id, falha) {
-    if (falha) return database.executar(`UPDATE dashboard_notification_outbox SET status = 'FALHA',
-        proxima_tentativa = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL LEAST(POW(2, tentativas), 60) MINUTE)
-        WHERE id = ?`, [id]);
-    return database.executar(`UPDATE dashboard_notification_outbox SET status = 'ENVIADO', enviado_em = CURRENT_TIMESTAMP WHERE id = ?`, [id]);
-}
-
-module.exports = { obterPreferencias, salvarPreferencias, enfileirarEvento, reservarPendentes, concluirEnvio };
+module.exports = { obterPreferencias, salvarPreferencias, enfileirarEvento };
