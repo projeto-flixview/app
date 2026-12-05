@@ -263,31 +263,6 @@ CREATE TABLE IF NOT EXISTS dashboard_insight_historico (
     KEY idx_dashboard_insight_categoria_data (categoria, identificado_em)
 );
 
-CREATE TABLE IF NOT EXISTS JavaMailNotificacoes (
-    idNotificacao INT PRIMARY KEY AUTO_INCREMENT,
-    fkUsuario INT NOT NULL,
-
-    processamentoConcluido BOOLEAN NOT NULL DEFAULT FALSE,
-    falhaProcessamento BOOLEAN NOT NULL DEFAULT FALSE,
-    catalogoAtualizado BOOLEAN NOT NULL DEFAULT FALSE,
-
-    insightPositivo BOOLEAN NOT NULL DEFAULT FALSE,
-    insightAlerta BOOLEAN NOT NULL DEFAULT FALSE,
-    insightRisco BOOLEAN NOT NULL DEFAULT FALSE,
-    insightOportunidade BOOLEAN NOT NULL DEFAULT FALSE,
-
-    dataAtualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-
-    CONSTRAINT uq_javamail_usuario
-        UNIQUE (fkUsuario),
-
-    CONSTRAINT fk_javamail_usuario
-        FOREIGN KEY (fkUsuario)
-        REFERENCES usuario(idUsuario)
-        ON DELETE CASCADE
-);
-
 CREATE TABLE IF NOT EXISTS relatorio (
     idRelatorio int primary key auto_increment,
     nome varchar(100) not null,
