@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS preset_catalogo (
 
 CREATE TABLE IF NOT EXISTS titulo (
     idTitulo INT PRIMARY KEY AUTO_INCREMENT,
+    idTMDB BIGINT UNSIGNED NULL,
     title VARCHAR(200),
     original_title VARCHAR(200),
     original_language VARCHAR(200),
@@ -44,7 +45,9 @@ CREATE TABLE IF NOT EXISTS titulo (
     poster_path VARCHAR(300),
     release_date DATE,
     vote_average DECIMAL(3,1),
-    vote_count INT
+    vote_count INT,
+
+    UNIQUE KEY uq_titulo_id_tmdb (idTMDB)
 );
 
 CREATE TABLE IF NOT EXISTS diretores (
@@ -183,6 +186,7 @@ CREATE TABLE IF NOT EXISTS dashboard_notification_preferences (
     processamento_concluido BOOLEAN NOT NULL DEFAULT FALSE,
     falha_processamento BOOLEAN NOT NULL DEFAULT FALSE,
     catalogo_atualizado BOOLEAN NOT NULL DEFAULT FALSE,
+    relatorio_gerado BOOLEAN NOT NULL DEFAULT FALSE,
     insight_positivo BOOLEAN NOT NULL DEFAULT FALSE,
     insight_alerta BOOLEAN NOT NULL DEFAULT FALSE,
     insight_risco BOOLEAN NOT NULL DEFAULT FALSE,
@@ -298,9 +302,4 @@ INSERT IGNORE INTO tipoLog (tipo) VALUES
     ('Inserção'),
     ('Erro'),
     ('Info');
-
-INSERT IGNORE INTO usuario (nome, email, senha, idCargo) VALUES
-    ('Gustavo Souza', 'gustavo@email.com', '123456', 'USER0001'),
-    ('João Silva', 'joao@email.com', '123456', 'USER0001'),
-    ('Maria Oliveira', 'maria@email.com', '123456', 'USER0001'),
-    ('Administrador', 'admin@flixview.com', 'admin123', 'ADMIN001');
+    
