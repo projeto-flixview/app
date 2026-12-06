@@ -1,3 +1,4 @@
+
 CREATE DATABASE IF NOT EXISTS flixview;
 USE flixview;
 
@@ -153,26 +154,6 @@ CREATE TABLE IF NOT EXISTS recuperacaoSenha (
     UNIQUE (token)
 );
 
-CREATE TABLE IF NOT EXISTS notification_outbox (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    title_id INT NOT NULL,
-    title VARCHAR(255),
-    title_type VARCHAR(50),
-    release_date DATE,
-    status VARCHAR(30) NOT NULL DEFAULT 'pending',
-    attempt_count INT NOT NULL DEFAULT 0,
-    next_attempt_at TIMESTAMP NULL,
-    locked_until TIMESTAMP NULL,
-    last_error TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    sent_at TIMESTAMP NULL,
-
-    INDEX idx_notification_status (status, next_attempt_at),
-    CONSTRAINT fk_notification_outbox_titulo
-        FOREIGN KEY (title_id)
-        REFERENCES titulo(idTitulo)
-); 
-
 CREATE TABLE IF NOT EXISTS emailAlteracao (
     idAlteracao INT PRIMARY KEY AUTO_INCREMENT,
     fkUsuario INT NOT NULL,
@@ -264,18 +245,17 @@ CREATE TABLE IF NOT EXISTS dashboard_insight_historico (
 );
 
 CREATE TABLE IF NOT EXISTS relatorio (
-    idRelatorio int primary key auto_increment,
-    nome varchar(100) not null,
-    descricao varchar(255),
-    caminhoArquivo varchar(255) not null,
-    dataGeracao datetime default current_timestamp,
-    idUsuario int not null,
+    idRelatorio INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL,
+    descricao VARCHAR(255),
+    caminhoArquivo VARCHAR(255) NOT NULL,
+    dataGeracao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    idUsuario INT NOT NULL,
 
     CONSTRAINT fk_relatorio_usuario
-        foreign key (idUsuario)
-        references usuario(idUsuario)
-        on delete cascade
-        on update cascade
+        FOREIGN KEY (idUsuario) REFERENCES usuario(idUsuario)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
 );
 
 INSERT IGNORE INTO cargo (idCargo, nomeCargo) VALUES
@@ -324,31 +304,3 @@ INSERT IGNORE INTO usuario (nome, email, senha, idCargo) VALUES
     ('João Silva', 'joao@email.com', '123456', 'USER0001'),
     ('Maria Oliveira', 'maria@email.com', '123456', 'USER0001'),
     ('Administrador', 'admin@flixview.com', 'admin123', 'ADMIN001');
-
-DROP TRIGGER IF EXISTS trg_titulo_notification_outbox_ai;
-
-DELIMITER $$
-
-CREATE TRIGGER trg_titulo_notification_outbox_ai
-AFTER INSERT ON titulo
-FOR EACH ROW
-BEGIN
-    INSERT INTO notification_outbox (
-        title_id,
-        title,
-        title_type,
-        release_date
-    )
-    VALUES (
-        NEW.idTitulo,
-        COALESCE(NEW.title, CONCAT('Título #', NEW.idTitulo)),
-        CASE
-            WHEN NEW.episodes IS NOT NULL OR NEW.seasons IS NOT NULL
-                THEN 'Série'
-            ELSE 'Filme'
-        END,
-        NEW.release_date
-    );
-END$$
-
-DELIMITER ;
