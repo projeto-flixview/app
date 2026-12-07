@@ -1740,3 +1740,99 @@ body.pagina-dashboard .bloco-atencao {
     width: 100%;
     min-width: 0;
 }
+.menu-relatorios .menu-icon,
+.pagina-relatorios .menu-relatorios .menu-icon { background-image: url("../assets/icon/analysis.png"); }
+
+.relatorio-gerar-form,
+.relatorio-historico {
+    margin-top: 24px;
+    padding: 22px;
+    background: #181818;
+    border: 1px solid #383838;
+    border-radius: 12px;
+}
+
+.relatorio-gerar-form h2,
+.relatorio-historico h2 {
+    margin-bottom: 10px;
+    font-family: "Poppins", sans-serif;
+    font-size: 20px;
+}
+
+.relatorio-gerar-form label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #f2f2f2;
+    font-size: 14px;
+}
+
+.relatorio-gerar-form label span,
+.relatorio-filtros-ajuda { color: #aaa; font-size: 12px; }
+
+.relatorio-gerar-form input,
+.relatorio-gerar-form textarea {
+    display: block;
+    width: 100%;
+    max-width: 700px;
+    padding: 11px 12px;
+    color: #fff;
+    background: #242424;
+    border: 1px solid #505050;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.relatorio-gerar-form textarea { resize: vertical; }
+.relatorio-gerar-form input:focus,
+.relatorio-gerar-form textarea:focus { outline: 2px solid #e50914; outline-offset: 1px; }
+.relatorio-filtros-ajuda { margin-top: 10px; }
+
+.relatorio-botao-principal,
+.relatorio-acoes button {
+    min-height: 40px;
+    padding: 9px 14px;
+    color: #fff;
+    background: #272727;
+    border: 1px solid #505050;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.relatorio-botao-principal { margin-top: 15px; background: #e50914; border-color: #e50914; }
+.relatorio-botao-principal:hover { background: #b20710; }
+.relatorio-acoes button:hover { border-color: #e50914; }
+.relatorio-botao-principal:disabled,
+.relatorio-acoes button:disabled,
+.relatorios-paginacao button:disabled { opacity: .55; cursor: wait; }
+
+.relatorios-lista { display: grid; gap: 12px; }
+.relatorio-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px;
+    background: #202020;
+    border: 1px solid #393939;
+    border-radius: 10px;
+}
+.relatorio-card h3 { margin-bottom: 6px; font-size: 16px; overflow-wrap: anywhere; }
+.relatorio-descricao { margin-bottom: 8px; color: #d0d0d0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.relatorio-data { color: #aaa; font-size: 12px; }
+.relatorio-acoes { display: flex; flex-shrink: 0; gap: 8px; }
+.relatorio-acoes .relatorio-baixar { border-color: #e50914; }
+.relatorio-acoes .relatorio-excluir { color: #ff777d; }
+.relatorio-sem-pdf { align-self: center; color: #999; font-size: 11px; line-height: 1.4; }
+.relatorios-vazio { padding: 16px 0; color: #aaa; }
+.relatorios-paginacao { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
+.relatorios-paginacao span { min-width: 180px; color: #b3b3b3; text-align: center; font-size: 13px; }
+.relatorios-view .dashboard-error { margin-top: 8px; }
+
+@media (max-width: 700px) {
+    .relatorio-gerar-form,
+    .relatorio-historico { padding: 16px 13px; }
+    .relatorio-card { align-items: stretch; flex-direction: column; gap: 14px; padding: 15px; }
+    .relatorio-acoes { display: grid; grid-template-columns: 1fr 1fr; }
+    .relatorios-paginacao { gap: 8px; }
+    .relatorios-paginacao span { min-width: 0; flex: 1; font-size: 11px; }
+}

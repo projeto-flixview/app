@@ -1,4 +1,3 @@
-
 CREATE DATABASE IF NOT EXISTS flixview;
 USE flixview;
 
@@ -25,8 +24,10 @@ CREATE TABLE IF NOT EXISTS preset_catalogo (
     fkUsuario INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP NULL,
+
     CONSTRAINT fk_preset_catalogo_usuario
-        FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario)
+        FOREIGN KEY (fkUsuario)
+        REFERENCES usuario(idUsuario)
 );
 
 CREATE TABLE IF NOT EXISTS titulo (
@@ -180,8 +181,7 @@ CREATE TABLE IF NOT EXISTS emailAlteracao (
 
 CREATE TABLE IF NOT EXISTS dashboard_notification_preferences (
     idUsuario INT NOT NULL,
-    processamento_concluido BOOLEAN NOT NULL DEFAULT FALSE,
-    falha_processamento BOOLEAN NOT NULL DEFAULT FALSE,
+    relatorio_gerado BOOLEAN NOT NULL DEFAULT FALSE,
     catalogo_atualizado BOOLEAN NOT NULL DEFAULT FALSE,
     insight_positivo BOOLEAN NOT NULL DEFAULT FALSE,
     insight_alerta BOOLEAN NOT NULL DEFAULT FALSE,
@@ -247,16 +247,20 @@ CREATE TABLE IF NOT EXISTS dashboard_insight_historico (
 CREATE TABLE IF NOT EXISTS relatorio (
     idRelatorio INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
-    descricao VARCHAR(255),
-    caminhoArquivo VARCHAR(255) NOT NULL,
-    dataGeracao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    descricao VARCHAR(255) NULL,
+    snapshot JSON NULL,
+    dataGeracao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     idUsuario INT NOT NULL,
+
+    KEY idx_relatorio_usuario_data (idUsuario, dataGeracao),
 
     CONSTRAINT fk_relatorio_usuario
         FOREIGN KEY (idUsuario) REFERENCES usuario(idUsuario)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
+
+-- Dados iniciais de referência
 
 INSERT IGNORE INTO cargo (idCargo, nomeCargo) VALUES
     ('USER0001', 'Usuário Comum'),
@@ -298,9 +302,3 @@ INSERT IGNORE INTO tipoLog (tipo) VALUES
     ('Inserção'),
     ('Erro'),
     ('Info');
-
-INSERT IGNORE INTO usuario (nome, email, senha, idCargo) VALUES
-    ('Gustavo Souza', 'gustavo@email.com', '123456', 'USER0001'),
-    ('João Silva', 'joao@email.com', '123456', 'USER0001'),
-    ('Maria Oliveira', 'maria@email.com', '123456', 'USER0001'),
-    ('Administrador', 'admin@flixview.com', 'admin123', 'ADMIN001');

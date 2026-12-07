@@ -23,6 +23,7 @@
             <a href="./dashboard.html#insights" class="menu-item menu-insights" data-pagina="insights"><span class="menu-icon" aria-hidden="true"></span><span>Insights</span></a>
             <a href="./dashboard.html#desempenho" class="menu-item menu-desempenho" data-pagina="desempenho"><span class="menu-icon" aria-hidden="true"></span><span>Desempenho de Catálogo</span></a>
             <a href="./dashboard.html#reviews" class="menu-item menu-reviews" data-pagina="reviews"><span class="menu-icon" aria-hidden="true"></span><span>Reviews</span></a>
+            <a href="./dashboard.html#relatorios" class="menu-item menu-relatorios" data-pagina="relatorios"><span class="menu-icon" aria-hidden="true"></span><span>Relatórios</span></a>
             <a href="./dashboard.html#notificacoes" class="menu-item menu-notific" aria-label="Notificações" title="Notificações"><span class="menu-icon" aria-hidden="true"></span><span>Notificações</span></a>
             <a href="./dashboard_presets.html" class="menu-item menu-presets"><span class="menu-icon" aria-hidden="true"></span><span>Meus presets</span></a>
             <a href="./area-usuario.html" class="menu-item menu-voltar"><span class="menu-icon" aria-hidden="true">‹</span><span>Área do Usuário</span></a>

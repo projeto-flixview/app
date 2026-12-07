@@ -6,7 +6,8 @@
         insights: "Dashboard - Insights",
         desempenho: "Dashboard - Desempenho de Catálogo",
         reviews: "FlixView - Reviews",
-        notificacoes: "Dashboard - Notificações"
+        notificacoes: "Dashboard - Notificações",
+        relatorios: "Dashboard - Relatórios históricos"
     };
 
     function abrirPagina() {
