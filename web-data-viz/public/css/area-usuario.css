@@ -61,6 +61,13 @@ h2{margin:0;font-size:21px;font-weight:500}
 #form-senha{max-width:470px;margin-top:20px}
 .confirmacao-email{max-width:470px;margin-top:22px;padding-top:20px;border-top:1px solid #333}
 .descricao-email{color:var(--cinza-claro);font-size:14px;line-height:1.6}
+.reenvio-codigo-email{display:grid;gap:6px;margin:0 0 16px}
+.link-reenvio-email{color:var(--cinza-claro);font-size:14px;text-decoration:underline;cursor:pointer;justify-self:start}
+.link-reenvio-email:hover{color:#fff}
+.link-reenvio-email.desabilitado{opacity:.55;pointer-events:none;text-decoration:none;cursor:not-allowed}
+.status-reenvio-email{color:var(--cinza-claro);font-size:13px;min-height:18px}
+.mensagem.sucesso{color:#46d369}
+.mensagem.erro{color:#ff6b72}
 .esqueci-senha{display:inline-block;margin:0 0 20px;color:var(--cinza-claro);font-size:14px;text-decoration:underline}
 .esqueci-senha:hover{color:#fff}
 .perigo p{color:var(--cinza-claro);font-size:14px;margin-bottom:18px}

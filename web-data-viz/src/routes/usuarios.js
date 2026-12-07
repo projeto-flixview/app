@@ -34,6 +34,7 @@ router.delete("/me", usuarioController.excluirConta);
 router.post("/me/email", usuarioController.solicitarAlteracaoEmail);
 router.get("/me/email", usuarioController.obterAlteracaoEmail);
 router.post("/me/email/autorizar", usuarioController.autorizarAlteracaoEmail);
+router.post("/me/email/reenviar-codigo", usuarioController.reenviarCodigoAlteracaoEmail);
 router.post("/me/email/confirmar", usuarioController.confirmarAlteracaoEmail);
 
 module.exports = router;

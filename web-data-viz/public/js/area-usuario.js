@@ -14,7 +14,12 @@
         if (options.body) options.headers["Content-Type"] = "application/json";
         return fetch(url, options).then(async function (resposta) {
             var dados = await resposta.json().catch(function () { return {}; });
-            if (!resposta.ok) throw new Error(dados.erro || "Não foi possível concluir a solicitação.");
+            if (!resposta.ok) {
+                var erro = new Error(dados.erro || "Não foi possível concluir a solicitação.");
+                erro.status = resposta.status;
+                erro.dados = dados;
+                throw erro;
+            }
             return dados;
         });
     }
@@ -109,6 +114,54 @@
             .catch(function (erro) { document.getElementById("mensagem-conta").textContent = erro.message; });
     });
 
+    var linkReenviarCodigo = document.getElementById("link-reenviar-codigo-email");
+    var statusReenvioCodigo = document.getElementById("status-reenvio-codigo-email");
+    var mensagemCodigoEmail = document.getElementById("mensagem-codigo-email");
+    var contadorCooldownReenvio;
+    var fimCooldownReenvio = 0;
+    var reenvioCodigoEmAndamento = false;
+
+    function definirMensagemCodigoEmail(texto, tipo) {
+        mensagemCodigoEmail.textContent = texto || "";
+        mensagemCodigoEmail.classList.toggle("sucesso", tipo === "sucesso");
+        mensagemCodigoEmail.classList.toggle("erro", tipo === "erro");
+    }
+
+    function atualizarControleReenvio() {
+        var segundos = Math.max(0, Math.ceil((fimCooldownReenvio - Date.now()) / 1000));
+        var bloqueado = reenvioCodigoEmAndamento || segundos > 0;
+        linkReenviarCodigo.classList.toggle("desabilitado", bloqueado);
+        linkReenviarCodigo.setAttribute("aria-disabled", bloqueado ? "true" : "false");
+        linkReenviarCodigo.tabIndex = bloqueado ? -1 : 0;
+        if (reenvioCodigoEmAndamento) {
+            statusReenvioCodigo.textContent = "Reenviando código...";
+        } else if (segundos > 0) {
+            statusReenvioCodigo.textContent = "Você poderá solicitar outro código em " + segundos + "s.";
+        } else {
+            statusReenvioCodigo.textContent = "";
+        }
+    }
+
+    function pararCooldownReenvio() {
+        clearInterval(contadorCooldownReenvio);
+        fimCooldownReenvio = 0;
+        atualizarControleReenvio();
+    }
+
+    function iniciarCooldownReenvio(segundos) {
+        var duracao = Number(segundos) > 0 ? Number(segundos) : 60;
+        fimCooldownReenvio = Date.now() + duracao * 1000;
+        clearInterval(contadorCooldownReenvio);
+        contadorCooldownReenvio = setInterval(function () {
+            var restantes = Math.max(0, Math.ceil((fimCooldownReenvio - Date.now()) / 1000));
+            if (restantes === 0) {
+                clearInterval(contadorCooldownReenvio);
+            }
+            atualizarControleReenvio();
+        }, 1000);
+        atualizarControleReenvio();
+    }
+
     function carregarSolicitacaoEmail() {
         return request("/usuarios/me/email").then(function (dados) {
             var formCodigo = document.getElementById("form-codigo-email");
@@ -117,15 +170,45 @@
                 document.getElementById("status-email-pendente").textContent = "Aguardando autorização pelo link enviado ao e-mail atual.";
                 document.getElementById("mensagem-conta").textContent = "Solicitação pendente: autorize a alteração pelo link enviado ao e-mail atual.";
             } else if (dados.pendente && dados.autorizado) {
-                document.getElementById("status-email-pendente").textContent = "Autorização concluída. Informe o código enviado para " + dados.emailMascarado + ".";
+                document.getElementById("status-email-pendente").textContent = "Autorização concluída. Verifique a caixa de entrada e informe o código enviado para " + dados.emailMascarado + ".";
                 document.getElementById("mensagem-conta").textContent = "A autorização foi concluída. Informe o código enviado ao novo endereço.";
+                if (dados.segundosParaReenvio > 0) {
+                    iniciarCooldownReenvio(dados.segundosParaReenvio);
+                } else {
+                    atualizarControleReenvio();
+                }
             } else {
+                pararCooldownReenvio();
                 document.getElementById("mensagem-conta").textContent = "";
             }
         }).catch(function (erro) {
             document.getElementById("mensagem-conta").textContent = erro.message;
         });
     }
+
+    linkReenviarCodigo.addEventListener("click", function (evento) {
+        evento.preventDefault();
+        if (reenvioCodigoEmAndamento || Date.now() < fimCooldownReenvio) return;
+        reenvioCodigoEmAndamento = true;
+        definirMensagemCodigoEmail("", "");
+        atualizarControleReenvio();
+        request("/usuarios/me/email/reenviar-codigo", { method: "POST" })
+            .then(function (dados) {
+                document.getElementById("codigo-email").value = "";
+                definirMensagemCodigoEmail(dados.mensagem, "sucesso");
+                iniciarCooldownReenvio(dados.segundosParaReenvio || 60);
+            })
+            .catch(function (erro) {
+                definirMensagemCodigoEmail(erro.message, "erro");
+                if (erro.dados && erro.dados.segundosRestantes > 0) {
+                    iniciarCooldownReenvio(erro.dados.segundosRestantes);
+                }
+            })
+            .finally(function () {
+                reenvioCodigoEmAndamento = false;
+                atualizarControleReenvio();
+            });
+    });
 
     document.getElementById("form-codigo-email").addEventListener("submit", function (evento) {
         evento.preventDefault();
@@ -135,10 +218,11 @@
                 usuario.email = dados.email;
                 document.getElementById("email").value = dados.email;
                 document.getElementById("form-codigo-email").hidden = true;
-                document.getElementById("mensagem-codigo-email").textContent = dados.mensagem;
+                pararCooldownReenvio();
+                definirMensagemCodigoEmail(dados.mensagem, "sucesso");
                 document.getElementById("mensagem-conta").textContent = dados.mensagem;
             })
-            .catch(function (erro) { document.getElementById("mensagem-codigo-email").textContent = erro.message; });
+            .catch(function (erro) { definirMensagemCodigoEmail(erro.message, "erro"); });
     });
 
     document.getElementById("btn-mudar-senha").addEventListener("click", function () {

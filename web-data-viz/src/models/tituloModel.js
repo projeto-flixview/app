@@ -99,7 +99,7 @@ async function salvarTitulo(conexao, titulo, idsGenerosDisponiveis) {
     ];
 
     var encontrados = await conexao.execute(
-        "SELECT idTitulo FROM titulo WHERE idTMDB = ? ORDER BY idTitulo LIMIT 1 FOR UPDATE",
+        "SELECT idTitulo FROM titulo WHERE tipoTMDB = 'movie' AND idTMDB = ? ORDER BY idTitulo LIMIT 1 FOR UPDATE",
         [String(titulo.id)]
     );
     var idTitulo;
@@ -115,8 +115,8 @@ async function salvarTitulo(conexao, titulo, idsGenerosDisponiveis) {
     } else {
         var insercao = await conexao.execute(
             "INSERT INTO titulo " +
-            "(idTMDB, title, original_title, original_language, overview, popularity, poster_path, " +
-            "release_date, vote_average, vote_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "(idTMDB, tipoTMDB, title, original_title, original_language, overview, popularity, poster_path, " +
+            "release_date, vote_average, vote_count) VALUES (?, 'movie', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [String(titulo.id)].concat(valores)
         );
         idTitulo = insercao[0].insertId;

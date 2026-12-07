@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS preset_catalogo (
 
 CREATE TABLE IF NOT EXISTS titulo (
     idTitulo INT PRIMARY KEY AUTO_INCREMENT,
-    idTMDB BIGINT UNSIGNED NULL,
+    idTMDB INT NULL,
+    tipoTMDB ENUM('movie', 'tv') NULL,
     title VARCHAR(200),
     original_title VARCHAR(200),
     original_language VARCHAR(200),
@@ -46,9 +47,7 @@ CREATE TABLE IF NOT EXISTS titulo (
     poster_path VARCHAR(300),
     release_date DATE,
     vote_average DECIMAL(3,1),
-    vote_count INT,
-
-    UNIQUE KEY uq_titulo_id_tmdb (idTMDB)
+    vote_count INT
 );
 
 CREATE TABLE IF NOT EXISTS diretores (
