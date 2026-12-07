@@ -208,6 +208,26 @@ async function confirmarAlteracaoEmail(req, res) {
     }
 }
 
+async function reenviarCodigoAlteracaoEmail(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        var resultado = await emailAlteracaoService.reenviarCodigo(idUsuario);
+        return res.status(200).json(resultado);
+    } catch (erro) {
+        if (erro.status) {
+            var corpo = { erro: erro.message };
+            if (erro.segundosRestantes) corpo.segundosRestantes = erro.segundosRestantes;
+            return res.status(erro.status).json(corpo);
+        }
+        console.error("Falha ao reenviar código de alteração de e-mail:", erro);
+        return res.status(500).json({ erro: "Não foi possível reenviar o código de confirmação." });
+    }
+}
+
 function cadastrar(req, res) {
     var dados = req.body || {};
     var nome = typeof dados.nomeServer === "string" ? dados.nomeServer.trim() : "";
@@ -345,5 +365,6 @@ module.exports = {
     solicitarAlteracaoEmail,
     autorizarAlteracaoEmail,
     obterAlteracaoEmail,
+    reenviarCodigoAlteracaoEmail,
     confirmarAlteracaoEmail
 }

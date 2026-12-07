@@ -3,16 +3,31 @@ var emailAlteracaoModel = require("../models/emailAlteracaoModel");
 var emailService = require("./emailService");
 
 var TEMPO_EXPIRACAO_MS = 30 * 60 * 1000;
+var INTERVALO_REENVIO_MS = 60 * 1000;
+var ultimosReenvios = new Map();
+var reenviosEmAndamento = new Set();
 
 function hash(valor) {
     var segredo = process.env.SESSION_SECRET || process.env.DB_PASSWORD || "flixview-development-session-key";
     return crypto.createHmac("sha256", segredo).update(valor).digest("hex");
 }
 
-function erro(mensagem, status) {
+function erro(mensagem, status, extras) {
     var resultado = new Error(mensagem);
     resultado.status = status;
+    if (extras) Object.assign(resultado, extras);
     return resultado;
+}
+
+function calcularSegundosRestantes(idAlteracao) {
+    var ultimoEnvio = ultimosReenvios.get(idAlteracao);
+    if (!ultimoEnvio) return 0;
+    var restanteMs = ultimoEnvio + INTERVALO_REENVIO_MS - Date.now();
+    if (restanteMs <= 0) {
+        ultimosReenvios.delete(idAlteracao);
+        return 0;
+    }
+    return Math.ceil(restanteMs / 1000);
 }
 
 async function solicitar(idUsuario, emailNovo) {
@@ -37,9 +52,13 @@ async function solicitar(idUsuario, emailNovo) {
     return "Enviamos um link de autorização para o e-mail atualmente cadastrado. O endereço só será alterado após a confirmação do código.";
 }
 
+function gerarCodigo() {
+    return String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+}
+
 async function autorizar(token) {
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/i.test(token)) throw erro("Link inválido ou expirado.", 400);
-    var codigo = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+    var codigo = gerarCodigo();
     var solicitacao = await emailAlteracaoModel.autorizar(hash(token), hash(codigo));
     if (!solicitacao) throw erro("Link inválido, expirado ou já utilizado.", 400);
     try {
@@ -53,11 +72,56 @@ async function autorizar(token) {
 
 async function pendente(idUsuario) {
     var solicitacao = await emailAlteracaoModel.pendente(idUsuario);
-    if (!solicitacao) return { pendente: false, autorizado: false };
+    if (!solicitacao) return { pendente: false, autorizado: false, segundosParaReenvio: 0 };
     var partes = solicitacao.emailNovo.split("@");
     var nome = partes[0];
     var mascarado = nome.length < 3 ? nome.charAt(0) + "***" : nome.slice(0, 2) + "***";
-    return { pendente: true, autorizado: Boolean(solicitacao.autorizado), emailMascarado: mascarado + "@" + partes[1] };
+    return {
+        pendente: true,
+        autorizado: Boolean(solicitacao.autorizado),
+        emailMascarado: mascarado + "@" + partes[1],
+        segundosParaReenvio: solicitacao.autorizado ? calcularSegundosRestantes(solicitacao.idAlteracao) : 0
+    };
+}
+
+async function reenviarCodigo(idUsuario) {
+    var solicitacaoAtual = await emailAlteracaoModel.pendente(idUsuario);
+    if (!solicitacaoAtual || !solicitacaoAtual.autorizado) {
+        throw erro("Não há uma solicitação autorizada e válida para reenviar o código.", 400);
+    }
+    var segundosRestantes = calcularSegundosRestantes(solicitacaoAtual.idAlteracao);
+    if (segundosRestantes > 0) {
+        throw erro("Aguarde " + segundosRestantes + "s para solicitar um novo código.", 429, { segundosRestantes: segundosRestantes });
+    }
+    if (reenviosEmAndamento.has(solicitacaoAtual.idAlteracao)) {
+        throw erro("Já existe um reenvio em andamento. Aguarde alguns instantes.", 429, { segundosRestantes: 5 });
+    }
+    reenviosEmAndamento.add(solicitacaoAtual.idAlteracao);
+    try {
+        var codigo = gerarCodigo();
+        var expiracao = new Date(Date.now() + TEMPO_EXPIRACAO_MS);
+        var resultado = await emailAlteracaoModel.reenviarCodigo(idUsuario, hash(codigo), expiracao);
+        if (resultado.tipo === "ausente") throw erro("Não há uma solicitação autorizada e válida para reenviar o código.", 400);
+        if (resultado.tipo === "limite") throw erro("Limite de tentativas atingido. Inicie uma nova solicitação.", 429);
+        try {
+            await emailService.enviarCodigoAlteracaoEmail({ email: resultado.solicitacao.emailNovo }, codigo);
+        } catch (envioErro) {
+            console.error("Falha ao reenviar código para novo e-mail:", envioErro.message);
+            throw erro("Não foi possível reenviar o código para o novo e-mail. Tente novamente mais tarde.", 503);
+        }
+        ultimosReenvios.set(resultado.solicitacao.idAlteracao, Date.now());
+        return {
+            mensagem: "Novo código enviado com sucesso para o novo e-mail. O código anterior foi invalidado.",
+            segundosParaReenvio: Math.ceil(INTERVALO_REENVIO_MS / 1000)
+        };
+    } finally {
+        reenviosEmAndamento.delete(solicitacaoAtual.idAlteracao);
+    }
+}
+
+function limparControleReenvio() {
+    ultimosReenvios.clear();
+    reenviosEmAndamento.clear();
 }
 
 async function confirmar(idUsuario, codigo) {
@@ -71,4 +135,11 @@ async function confirmar(idUsuario, codigo) {
     return resultado.email;
 }
 
-module.exports = { solicitar: solicitar, autorizar: autorizar, pendente: pendente, confirmar: confirmar };
+module.exports = {
+    solicitar: solicitar,
+    autorizar: autorizar,
+    pendente: pendente,
+    reenviarCodigo: reenviarCodigo,
+    confirmar: confirmar,
+    limparControleReenvio: limparControleReenvio
+};
