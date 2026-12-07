@@ -14,6 +14,7 @@ var tituloRouter = require("./src/routes/titulos");
 var catalogoRoutes = require("./src/routes/catalogo");
 var dashboardRoutes = require("./src/routes/dashboard");
 var presetRouter = require("./src/routes/presets");
+var detalhesTitulo = require("./src/routes/detalhesTitulo");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -24,7 +25,7 @@ app.use(cors());
 app.use("/catalogos", catalogoRoutes);
 app.use("/dashboard", dashboardRoutes);
 app.use("/presets", presetRouter);
-
+app.use("/detalhes-titulo", detalhesTitulo);
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
 app.use("/titulos", tituloRouter);
