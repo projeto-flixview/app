@@ -233,7 +233,6 @@ function cadastrar(req, res) {
     var nome = typeof dados.nomeServer === "string" ? dados.nomeServer.trim() : "";
     var email = typeof dados.emailServer === "string" ? dados.emailServer.trim() : "";
     var senha = typeof dados.senhaServer === "string" ? dados.senhaServer : "";
-    var codigo = typeof dados.codigoServer == "string" ? dados.codigoServer : "";
 
     if (!nome || !email || !senha) {
         return res.status(400).json({ erro: "Nome, email e senha são obrigatórios." });
@@ -248,7 +247,7 @@ function cadastrar(req, res) {
     }
 
     senhaService.gerarHash(senha).then(function (senhaHash) {
-        return usuarioModel.cadastrar(nome, email, senhaHash, codigo);
+        return usuarioModel.cadastrar(nome, email, senhaHash);
     })
         .then(function (resultado) {
             res.status(201).json({
