@@ -39,7 +39,7 @@ function obterUsuarioAutenticado(req, res) {
 }
 
 function cargoPermitido(usuario) {
-    return usuario && (usuario.idCargo === "DATA0001" || usuario.idCargo === "ADMIN001");
+    return usuario && (usuario.idCargo === "DATA0001" || usuario.idCargo === "ADM0001");
 }
 
 function autenticar(req, res) {
@@ -208,12 +208,31 @@ async function confirmarAlteracaoEmail(req, res) {
     }
 }
 
+async function reenviarCodigoAlteracaoEmail(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        var resultado = await emailAlteracaoService.reenviarCodigo(idUsuario);
+        return res.status(200).json(resultado);
+    } catch (erro) {
+        if (erro.status) {
+            var corpo = { erro: erro.message };
+            if (erro.segundosRestantes) corpo.segundosRestantes = erro.segundosRestantes;
+            return res.status(erro.status).json(corpo);
+        }
+        console.error("Falha ao reenviar código de alteração de e-mail:", erro);
+        return res.status(500).json({ erro: "Não foi possível reenviar o código de confirmação." });
+    }
+}
+
 function cadastrar(req, res) {
     var dados = req.body || {};
     var nome = typeof dados.nomeServer === "string" ? dados.nomeServer.trim() : "";
     var email = typeof dados.emailServer === "string" ? dados.emailServer.trim() : "";
     var senha = typeof dados.senhaServer === "string" ? dados.senhaServer : "";
-    var codigo = typeof dados.codigoServer == "string" ? dados.codigoServer : "";
 
     if (!nome || !email || !senha) {
         return res.status(400).json({ erro: "Nome, email e senha são obrigatórios." });
@@ -228,7 +247,7 @@ function cadastrar(req, res) {
     }
 
     senhaService.gerarHash(senha).then(function (senhaHash) {
-        return usuarioModel.cadastrar(nome, email, senhaHash, codigo);
+        return usuarioModel.cadastrar(nome, email, senhaHash);
     })
         .then(function (resultado) {
             res.status(201).json({
@@ -277,20 +296,10 @@ async function validarTokenRecuperacao(req, res) {
 }
 
 function validarAcesso(req, res) {
-    var dados = req.body || {};
-    var idUsuario = dados.idUsuarioServer || dados.idUsuario;
-    var idCargo = dados.idCargoServer || dados.idCargo || dados.codigoAcessoServer || dados.codigoAcesso;
+    var idUsuario = obterUsuarioAutenticado(req, res);
 
     if (!idUsuario) {
         return res.status(401).json({ permitido: false, mensagem: "Usuário não autenticado." });
-    }
-
-    // Se o código informado for USER0001, barra imediatamente
-    if (idCargo === "USER0001") {
-        return res.status(403).json({
-            permitido: false,
-            mensagem: "Acesso negado: usuários com código USER0001 não possuem permissão para acessar esta área."
-        });
     }
 
     usuarioModel.verificarPermissao(idUsuario)
@@ -301,10 +310,10 @@ function validarAcesso(req, res) {
 
             var usuario = resultado[0];
 
-            if (usuario.idCargo === "USER0001") {
+            if (!cargoPermitido(usuario)) {
                 return res.status(403).json({
                     permitido: false,
-                    mensagem: "Acesso negado: usuários com código USER0001 não possuem permissão para acessar esta área."
+                    mensagem: "Acesso negado: esta área é restrita aos cargos DATA e ADM."
                 });
             }
 
@@ -318,13 +327,6 @@ function validarAcesso(req, res) {
         })
         .catch(function (erro) {
             console.error("Houve um erro ao validar acesso do usuário no banco:", erro);
-            // Fallback caso banco esteja offline, mas cargo do token/sessão foi validado
-            if (idCargo && idCargo !== "USER0001") {
-                return res.status(200).json({
-                    permitido: true,
-                    mensagem: "Acesso autorizado."
-                });
-            }
             res.status(500).json({ permitido: false, erro: "Não foi possível verificar as permissões do usuário." });
         });
 }
@@ -345,5 +347,6 @@ module.exports = {
     solicitarAlteracaoEmail,
     autorizarAlteracaoEmail,
     obterAlteracaoEmail,
+    reenviarCodigoAlteracaoEmail,
     confirmarAlteracaoEmail
 }

@@ -5,8 +5,10 @@
         dashboard: "Dashboard - Início",
         insights: "Dashboard - Insights",
         desempenho: "Dashboard - Desempenho de Catálogo",
+        presets: "Dashboard - Meus presets",
         reviews: "FlixView - Reviews",
-        notificacoes: "Dashboard - Notificações"
+        notificacoes: "Dashboard - Notificações",
+        relatorios: "Dashboard - Relatórios históricos"
     };
 
     function abrirPagina() {
@@ -25,7 +27,7 @@
             filtrosCatalogo.setAttribute("aria-hidden", String(!exibirFiltros));
         }
 
-        document.body.classList.remove("pagina-dashboard", "pagina-insights", "pagina-desempenho", "pagina-reviews", "pagina-notificacoes");
+        document.body.classList.remove("pagina-dashboard", "pagina-insights", "pagina-desempenho", "pagina-presets", "pagina-reviews", "pagina-notificacoes");
         document.body.classList.add("pagina-" + (pagina === "dashboard" ? "dashboard" : pagina));
 
         document.title = titulos[pagina];

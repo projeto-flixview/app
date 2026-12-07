@@ -38,6 +38,10 @@
                 <p class="mensagem" id="mensagem-conta" role="status"></p>
                 <form id="form-codigo-email" class="confirmacao-email" hidden>
                     <p id="status-email-pendente" class="descricao-email"></p>
+                    <div class="reenvio-codigo-email">
+                        <a href="#" id="link-reenviar-codigo-email" class="link-reenvio-email" role="button">Não recebeu o email? clique aqui para receber um novo código</a>
+                        <span id="status-reenvio-codigo-email" class="status-reenvio-email" role="status" aria-live="polite"></span>
+                    </div>
                     <div class="campo"><label for="codigo-email">Código enviado ao novo e-mail</label><input id="codigo-email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
                     <button class="botao primario" type="submit">Confirmar novo e-mail</button>
                     <p class="mensagem" id="mensagem-codigo-email" role="status"></p>

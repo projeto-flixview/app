@@ -1,11 +1,13 @@
+CREATE DATABASE IF NOT EXISTS flixview
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 
-CREATE DATABASE IF NOT EXISTS flixview;
 USE flixview;
 
 CREATE TABLE IF NOT EXISTS cargo (
     idCargo CHAR(8) PRIMARY KEY,
     nomeCargo VARCHAR(50)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS usuario (
     idUsuario INT PRIMARY KEY AUTO_INCREMENT,
@@ -16,7 +18,7 @@ CREATE TABLE IF NOT EXISTS usuario (
 
     CONSTRAINT fk_cargo_usuario
         FOREIGN KEY (idCargo) REFERENCES cargo(idCargo)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS preset_catalogo (
     idPreset INT PRIMARY KEY AUTO_INCREMENT,
@@ -25,13 +27,15 @@ CREATE TABLE IF NOT EXISTS preset_catalogo (
     fkUsuario INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP NULL,
+
     CONSTRAINT fk_preset_catalogo_usuario
         FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS titulo (
     idTitulo INT PRIMARY KEY AUTO_INCREMENT,
-    idTMDB BIGINT UNSIGNED NULL,
+    idTMDB INT NULL,
+    tipoTMDB ENUM('movie', 'tv') NULL,
     title VARCHAR(200),
     original_title VARCHAR(200),
     original_language VARCHAR(200),
@@ -47,17 +51,17 @@ CREATE TABLE IF NOT EXISTS titulo (
     vote_average DECIMAL(3,1),
     vote_count INT,
 
-    UNIQUE KEY uq_titulo_id_tmdb (idTMDB)
-);
+    UNIQUE KEY uq_titulo_tipo_tmdb (tipoTMDB, idTMDB)
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS diretores (
     idDiretor INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS titulo_diretores (
-    fkTitulo INT,
-    fkDiretor INT,
+    fkTitulo INT NOT NULL,
+    fkDiretor INT NOT NULL,
 
     PRIMARY KEY (fkTitulo, fkDiretor),
 
@@ -66,16 +70,16 @@ CREATE TABLE IF NOT EXISTS titulo_diretores (
 
     CONSTRAINT fk_titulo_diretor_diretor
         FOREIGN KEY (fkDiretor) REFERENCES diretores(idDiretor)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS elenco (
     idAtor INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS titulo_elenco (
-    fkTitulo INT,
-    fkElenco INT,
+    fkTitulo INT NOT NULL,
+    fkElenco INT NOT NULL,
 
     PRIMARY KEY (fkTitulo, fkElenco),
 
@@ -84,12 +88,12 @@ CREATE TABLE IF NOT EXISTS titulo_elenco (
 
     CONSTRAINT fk_titulo_elenco_elenco
         FOREIGN KEY (fkElenco) REFERENCES elenco(idAtor)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS genero (
     idGenero INT PRIMARY KEY,
     nome VARCHAR(100)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS review (
     idReview INT PRIMARY KEY AUTO_INCREMENT,
@@ -100,11 +104,11 @@ CREATE TABLE IF NOT EXISTS review (
 
     CONSTRAINT fk_review_titulo
         FOREIGN KEY (fkTitulo) REFERENCES titulo(idTitulo)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS titulo_genero (
-    fkTitulo INT,
-    fkGenero INT,
+    fkTitulo INT NOT NULL,
+    fkGenero INT NOT NULL,
 
     PRIMARY KEY (fkTitulo, fkGenero),
 
@@ -113,12 +117,12 @@ CREATE TABLE IF NOT EXISTS titulo_genero (
 
     CONSTRAINT fk_titulo_genero_genero
         FOREIGN KEY (fkGenero) REFERENCES genero(idGenero)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS tipoLog (
     idLog INT PRIMARY KEY AUTO_INCREMENT,
     tipo VARCHAR(25)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS log_Java (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -131,7 +135,7 @@ CREATE TABLE IF NOT EXISTS log_Java (
 
     CONSTRAINT fk_log
         FOREIGN KEY (typeLog) REFERENCES tipoLog(idLog)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS modificacoes (
     idModificacao INT PRIMARY KEY AUTO_INCREMENT,
@@ -141,7 +145,7 @@ CREATE TABLE IF NOT EXISTS modificacoes (
     dataModificacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     usuarioResponsavel VARCHAR(50),
     descricao TEXT
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS recuperacaoSenha (
     idRecuperacao INT PRIMARY KEY AUTO_INCREMENT,
@@ -155,7 +159,7 @@ CREATE TABLE IF NOT EXISTS recuperacaoSenha (
         FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario),
 
     UNIQUE (token)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS emailAlteracao (
     idAlteracao INT PRIMARY KEY AUTO_INCREMENT,
@@ -179,7 +183,7 @@ CREATE TABLE IF NOT EXISTS emailAlteracao (
         autorizado,
         dataExpiracao
     )
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS dashboard_notification_preferences (
     idUsuario INT NOT NULL,
@@ -200,7 +204,7 @@ CREATE TABLE IF NOT EXISTS dashboard_notification_preferences (
         FOREIGN KEY (idUsuario)
         REFERENCES usuario(idUsuario)
         ON DELETE CASCADE
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS dashboard_notification_outbox (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -214,6 +218,8 @@ CREATE TABLE IF NOT EXISTS dashboard_notification_outbox (
         NOT NULL DEFAULT 'PENDENTE',
     tentativas SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     proxima_tentativa DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    bloqueado_ate DATETIME NULL,
+    ultimo_erro TEXT NULL,
     enviado_em TIMESTAMP NULL,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -226,7 +232,7 @@ CREATE TABLE IF NOT EXISTS dashboard_notification_outbox (
         FOREIGN KEY (idUsuario)
         REFERENCES usuario(idUsuario)
         ON DELETE CASCADE
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS dashboard_insight_historico (
     idInsight BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -246,26 +252,28 @@ CREATE TABLE IF NOT EXISTS dashboard_insight_historico (
     UNIQUE KEY uq_dashboard_insight_fingerprint (fingerprint),
     KEY idx_dashboard_insight_scope_status_data (scope_hash, status, identificado_em),
     KEY idx_dashboard_insight_categoria_data (categoria, identificado_em)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS relatorio (
     idRelatorio INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
-    descricao VARCHAR(255),
-    caminhoArquivo VARCHAR(255) NOT NULL,
-    dataGeracao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    descricao VARCHAR(255) NULL,
+    snapshot JSON NULL,
+    dataGeracao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     idUsuario INT NOT NULL,
+
+    KEY idx_relatorio_usuario_data (idUsuario, dataGeracao),
 
     CONSTRAINT fk_relatorio_usuario
         FOREIGN KEY (idUsuario) REFERENCES usuario(idUsuario)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) ENGINE=InnoDB;
 
 INSERT IGNORE INTO cargo (idCargo, nomeCargo) VALUES
     ('USER0001', 'Usuário Comum'),
     ('DATA0001', 'Analista de Dados de Conteúdo'),
-    ('ADMIN001', 'Administrador');
+    ('ADM0001', 'Administrador');
 
 INSERT IGNORE INTO genero (idGenero, nome) VALUES
     (1, 'Thriller'),
@@ -302,4 +310,3 @@ INSERT IGNORE INTO tipoLog (tipo) VALUES
     ('Inserção'),
     ('Erro'),
     ('Info');
-    

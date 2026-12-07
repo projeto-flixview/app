@@ -9,17 +9,13 @@ function autenticar(email, senha) {
     return database.executar(instrucaoSql, [email]);
 }
 
-function cadastrar(nome, email, senha, idCargo) {
-     if (!idCargo) {
-        idCargo = 'USER0001';
-    }
-    
+function cadastrar(nome, email, senha) {
     var instrucaoSql = `
         INSERT INTO usuario (nome, email, senha, idCargo)
-        VALUES (?, ?, ?, ?);
+        VALUES (?, ?, ?, 'USER0001');
     `;
     
-    return database.executar(instrucaoSql, [nome, email, senha, idCargo]);
+    return database.executar(instrucaoSql, [nome, email, senha]);
 }
 
 function verificarPermissao(idUsuario) {

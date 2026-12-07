@@ -85,4 +85,31 @@ async function confirmar(idUsuario, hashCodigo) {
     } finally { conexao.release(); }
 }
 
-module.exports = { iniciar: iniciar, autorizar: autorizar, pendente: pendente, confirmar: confirmar };
+async function reenviarCodigo(idUsuario, hashCodigo, expiracao) {
+    var conexao = await database.obterConexao();
+    try {
+        await conexao.beginTransaction();
+        var encontrados = await conexao.execute(
+            "SELECT idAlteracao, fkUsuario, emailNovo, tentativas FROM emailAlteracao WHERE fkUsuario = ? AND utilizado = 0 AND autorizado = 1 AND dataExpiracao > CURRENT_TIMESTAMP ORDER BY idAlteracao DESC LIMIT 1 FOR UPDATE;",
+            [idUsuario]
+        );
+        if (!encontrados[0].length) { await conexao.rollback(); return { tipo: "ausente" }; }
+        var solicitacao = encontrados[0][0];
+        if (solicitacao.tentativas >= 5) {
+            await conexao.execute("UPDATE emailAlteracao SET utilizado = 1 WHERE idAlteracao = ?;", [solicitacao.idAlteracao]);
+            await conexao.commit();
+            return { tipo: "limite" };
+        }
+        await conexao.execute(
+            "UPDATE emailAlteracao SET codigoConfirmacaoHash = ?, dataExpiracao = ? WHERE idAlteracao = ?;",
+            [hashCodigo, expiracao, solicitacao.idAlteracao]
+        );
+        await conexao.commit();
+        return { tipo: "atualizado", solicitacao: solicitacao };
+    } catch (erro) {
+        await conexao.rollback();
+        throw erro;
+    } finally { conexao.release(); }
+}
+
+module.exports = { iniciar: iniciar, autorizar: autorizar, pendente: pendente, confirmar: confirmar, reenviarCodigo: reenviarCodigo };

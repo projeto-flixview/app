@@ -1,0 +1,123 @@
+diff --git a/web-data-viz/src/models/dashboardNotificationModel.js b/web-data-viz/src/models/dashboardNotificationModel.js
+--- a/web-data-viz/src/models/dashboardNotificationModel.js
++++ b/web-data-viz/src/models/dashboardNotificationModel.js
+@@ -3,7 +3,8 @@
+ var COLUNAS_EVENTO = {
+     PROCESSAMENTO_CONCLUIDO: "processamento_concluido",
+     FALHA_PROCESSAMENTO: "falha_processamento",
+-    CATALOGO_ATUALIZADO: "catalogo_atualizado"
++    CATALOGO_ATUALIZADO: "catalogo_atualizado",
++    RELATORIO_GERADO: "relatorio_gerado"
+ };
+ var COLUNAS_INSIGHT = { Positivo: "insight_positivo", Alerta: "insight_alerta", Risco: "insight_risco", Oportunidade: "insight_oportunidade" };
+
+@@ -12,12 +13,13 @@ function obterPreferencias(idUsuario) {
+         COALESCE(p.processamento_concluido, 0) AS processamento_concluido,
+         COALESCE(p.falha_processamento, 0) AS falha_processamento,
+         COALESCE(p.catalogo_atualizado, 0) AS catalogo_atualizado,
++        COALESCE(p.relatorio_gerado, 0) AS relatorio_gerado,
+         COALESCE(p.insight_positivo, 0) AS insight_positivo,
+         COALESCE(p.insight_alerta, 0) AS insight_alerta,
+         COALESCE(p.insight_risco, 0) AS insight_risco,
+@@ -27,7 +29,8 @@ function obterPreferencias(idUsuario) {
+         if (!rows.length) return null;
+         var r = rows[0];
+         return { email: r.email, eventos: {
+-            PROCESSAMENTO_CONCLUIDO: Boolean(r.processamento_concluido), FALHA_PROCESSAMENTO: Boolean(r.falha_processamento), CATALOGO_ATUALIZADO: Boolean(r.catalogo_atualizado)
++            PROCESSAMENTO_CONCLUIDO: Boolean(r.processamento_concluido), FALHA_PROCESSAMENTO: Boolean(r.falha_processamento),
++            CATALOGO_ATUALIZADO: Boolean(r.catalogo_atualizado), RELATORIO_GERADO: Boolean(r.relatorio_gerado)
+         }, categoriasInsights: { Positivo: Boolean(r.insight_positivo), Alerta: Boolean(r.insight_alerta), Risco: Boolean(r.insight_risco), Oportunidade: Boolean(r.insight_oportunidade) } };
+     });
+ }
+@@ -36,13 +39,14 @@ function salvarPreferencias(idUsuario, preferencias) {
+     var e = preferencias.eventos;
+     var i = preferencias.categoriasInsights;
+     return database.executar(`INSERT INTO dashboard_notification_preferences
+-        (idUsuario, processamento_concluido, falha_processamento, catalogo_atualizado, insight_positivo, insight_alerta, insight_risco, insight_oportunidade)
+-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
++        (idUsuario, processamento_concluido, falha_processamento, catalogo_atualizado, relatorio_gerado, insight_positivo, insight_alerta, insight_risco, insight_oportunidade)
++        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE processamento_concluido = VALUES(processamento_concluido),
+         falha_processamento = VALUES(falha_processamento), catalogo_atualizado = VALUES(catalogo_atualizado),
++        relatorio_gerado = VALUES(relatorio_gerado),
+         insight_positivo = VALUES(insight_positivo), insight_alerta = VALUES(insight_alerta),
+         insight_risco = VALUES(insight_risco), insight_oportunidade = VALUES(insight_oportunidade)`,
+-    [idUsuario, e.PROCESSAMENTO_CONCLUIDO, e.FALHA_PROCESSAMENTO, e.CATALOGO_ATUALIZADO,
++    [idUsuario, e.PROCESSAMENTO_CONCLUIDO, e.FALHA_PROCESSAMENTO, e.CATALOGO_ATUALIZADO, e.RELATORIO_GERADO,
+         i.Positivo, i.Alerta, i.Risco, i.Oportunidade]);
+ }
+@@ -53,8 +57,15 @@ async function enfileirarEvento(evento) {
+     var coluna = evento.categoria ? COLUNAS_INSIGHT[evento.categoria] : COLUNAS_EVENTO[evento.tipo];
+     if (!coluna) return 0;
+-    var usuarios = await database.executar(`SELECT p.idUsuario FROM dashboard_notification_preferences p
+-        INNER JOIN usuario u ON u.idUsuario = p.idUsuario WHERE p.${coluna} = 1 AND u.email IS NOT NULL AND u.email <> ''`);
++    var consultaUsuarios = `SELECT p.idUsuario FROM dashboard_notification_preferences p
++        INNER JOIN usuario u ON u.idUsuario = p.idUsuario WHERE p.${coluna} = 1 AND u.email IS NOT NULL AND u.email <> ''`;
++    var parametrosUsuarios = [];
++    if (evento.idUsuario !== undefined && evento.idUsuario !== null) {
++        consultaUsuarios += " AND p.idUsuario = ?";
++        parametrosUsuarios.push(evento.idUsuario);
++    }
++    var usuarios = await database.executar(consultaUsuarios, parametrosUsuarios);
+     for (var idx = 0; idx < usuarios.length; idx += 1) {
+         await database.executar(`INSERT INTO dashboard_notification_outbox
+             (idUsuario, event_key, tipo, categoria, assunto, payload, status)
+diff --git a/web-data-viz/src/controllers/dashboardController.js b/web-data-viz/src/controllers/dashboardController.js
+--- a/web-data-viz/src/controllers/dashboardController.js
++++ b/web-data-viz/src/controllers/dashboardController.js
+@@ -101,7 +101,7 @@ async function atualizarPreferenciasNotificacao(req, res) {
+     var body = req.body || {};
+     var eventos = body.eventos || {};
+     var categorias = body.categoriasInsights || {};
+-    var nomesEventos = ["PROCESSAMENTO_CONCLUIDO", "FALHA_PROCESSAMENTO", "CATALOGO_ATUALIZADO"];
++    var nomesEventos = ["PROCESSAMENTO_CONCLUIDO", "FALHA_PROCESSAMENTO", "CATALOGO_ATUALIZADO", "RELATORIO_GERADO"];
+     var nomesCategorias = analyticsService.CATEGORIAS;
+@@ -129,11 +129,14 @@ async function receberEventoNotificacao(req, res) {
+         return res.status(401).json({ erro: "Credencial de integração inválida." });
+     }
+     var dados = req.body || {};
+-    var tipos = ["PROCESSAMENTO_CONCLUIDO", "FALHA_PROCESSAMENTO", "CATALOGO_ATUALIZADO"];
++    var tipos = ["PROCESSAMENTO_CONCLUIDO", "FALHA_PROCESSAMENTO", "CATALOGO_ATUALIZADO", "RELATORIO_GERADO"];
+     if (tipos.indexOf(dados.tipo) < 0 || typeof dados.eventKey !== "string" || !/^[A-Za-z0-9._:-]{8,191}$/.test(dados.eventKey)) {
+         return res.status(400).json({ erro: "Tipo de evento ou identificador inválido." });
+     }
++    if (dados.tipo === "RELATORIO_GERADO" && (!Number.isSafeInteger(dados.idUsuario) || dados.idUsuario < 1)) {
++        return res.status(400).json({ erro: "Informe o usuário responsável pela geração do relatório." });
++    }
+     var payload = {};
+     var assunto;
+@@ -148,11 +151,17 @@ async function receberEventoNotificacao(req, res) {
+     } else if (dados.tipo === "FALHA_PROCESSAMENTO") {
+         assunto = "Falha no processamento de dados";
+         payload = { "Data e horário": textoEvento(dados.dataHora, 80), Etapa: textoEvento(dados.etapa, 120),
+             Erro: textoEvento(dados.erro, 500), Situação: textoEvento(dados.situacao, 160) };
+-    } else {
++    } else if (dados.tipo === "CATALOGO_ATUALIZADO") {
+         assunto = "Atualização do catálogo finalizada";
+         payload = { "Data e horário": textoEvento(dados.dataHora, 80),
+             "Títulos afetados": Number.isSafeInteger(dados.titulosAfetados) && dados.titulosAfetados >= 0 ? dados.titulosAfetados : "Não informado",
+             Resultado: textoEvento(dados.resultado, 200), Situação: textoEvento(dados.situacao, 160) };
++    } else {
++        assunto = "Seu relatório foi gerado com sucesso!";
++        payload = {
++            Relatório: textoEvento(dados.nomeRelatorio, 150) || "Relatório da Dashboard",
++            "Data e horário": textoEvento(dados.dataHora, 80),
++            Disponibilidade: "Acesse a seção de relatórios da Dashboard para visualizar e baixar o arquivo."
++        };
+     }
+     try {
+-        await notificationService.notificarEvento({ eventKey: dados.eventKey, tipo: dados.tipo, assunto: assunto, payload: payload });
++        await notificationService.notificarEvento({ eventKey: dados.eventKey, tipo: dados.tipo, idUsuario: dados.tipo === "RELATORIO_GERADO" ? dados.idUsuario : undefined, assunto: assunto, payload: payload });
+         return res.status(202).json({ recebido: true, eventKey: dados.eventKey });
+diff --git a/web-data-viz/public/html/dashboard.html b/web-data-viz/public/html/dashboard.html
+--- a/web-data-viz/public/html/dashboard.html
++++ b/web-data-viz/public/html/dashboard.html
+@@ -120,7 +120,9 @@
+             <p id="erroNotificacoes" class="dashboard-error" role="alert" hidden></p>
+             <section class="notification-section"><h2>Eventos automáticos</h2>
+-                <label class="notification-option"><span><strong>Emissão de Relatórios</strong><small>Notifica as emissões de relatórios da dashboard.</small></span><input type="checkbox" data-notification-pref="PROCESSAMENTO_CONCLUIDO"></label>
++                <label class="notification-option"><span><strong>Emissão de Relatórios</strong><small>Notifica quando um relatório da dashboard for gerado.</small></span><input type="checkbox" data-notification-pref="RELATORIO_GERADO"></label>
++                <label class="notification-option"><span><strong>Processamento concluído</strong><small>Notifica quando o processamento dos dados do catálogo terminar.</small></span><input type="checkbox" data-notification-pref="PROCESSAMENTO_CONCLUIDO"></label>
++                <label class="notification-option"><span><strong>Falha no processamento</strong><small>Notifica quando ocorrer uma falha no processamento dos dados.</small></span><input type="checkbox" data-notification-pref="FALHA_PROCESSAMENTO"></label>
+                 <label class="notification-option"><span><strong>Catálogo atualizado</strong><small>Notifica as atualizações de catálogo no banco de dados.</small></span><input type="checkbox" data-notification-pref="CATALOGO_ATUALIZADO"></label>
+             </section>
