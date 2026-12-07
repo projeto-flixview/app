@@ -47,8 +47,59 @@ CREATE TABLE IF NOT EXISTS titulo (
     poster_path VARCHAR(300),
     release_date DATE,
     vote_average DECIMAL(3,1),
-    vote_count INT
+    vote_count INT,
+    UNIQUE KEY uq_titulo_tipo_tmdb (tipoTMDB, idTMDB)
 );
+
+-- Adapta tabelas existentes, mantendo os idTitulo e as FKs já gravadas.
+SET @flixview_titulo_tmdb_upgrade = (
+    SELECT COUNT(*) < 2
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'titulo'
+      AND COLUMN_NAME IN ('idTMDB', 'tipoTMDB')
+);
+
+SET @flixview_sql = IF(
+    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'titulo' AND COLUMN_NAME = 'idTMDB') = 0,
+    'ALTER TABLE titulo ADD COLUMN idTMDB INT NULL AFTER idTitulo',
+    'SELECT 1'
+);
+PREPARE flixview_stmt FROM @flixview_sql;
+EXECUTE flixview_stmt;
+DEALLOCATE PREPARE flixview_stmt;
+
+SET @flixview_sql = IF(
+    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'titulo' AND COLUMN_NAME = 'tipoTMDB') = 0,
+    'ALTER TABLE titulo ADD COLUMN tipoTMDB ENUM(''movie'', ''tv'') NULL AFTER idTMDB',
+    'SELECT 1'
+);
+PREPARE flixview_stmt FROM @flixview_sql;
+EXECUTE flixview_stmt;
+DEALLOCATE PREPARE flixview_stmt;
+
+-- O importador anterior gravava o ID TMDB em idTitulo. Nos dados desse fluxo,
+-- séries têm episodes/seasons e filmes não; os IDs internos não são alterados.
+SET @flixview_sql = IF(
+    @flixview_titulo_tmdb_upgrade,
+    'UPDATE titulo SET idTMDB = COALESCE(idTMDB, idTitulo), tipoTMDB = COALESCE(tipoTMDB, CASE WHEN episodes IS NOT NULL OR seasons IS NOT NULL THEN ''tv'' ELSE ''movie'' END) WHERE idTMDB IS NULL OR tipoTMDB IS NULL',
+    'SELECT 1'
+);
+PREPARE flixview_stmt FROM @flixview_sql;
+EXECUTE flixview_stmt;
+DEALLOCATE PREPARE flixview_stmt;
+
+SET @flixview_sql = IF(
+    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'titulo' AND INDEX_NAME = 'uq_titulo_tipo_tmdb') = 0,
+    'ALTER TABLE titulo ADD UNIQUE KEY uq_titulo_tipo_tmdb (tipoTMDB, idTMDB)',
+    'SELECT 1'
+);
+PREPARE flixview_stmt FROM @flixview_sql;
+EXECUTE flixview_stmt;
+DEALLOCATE PREPARE flixview_stmt;
 
 CREATE TABLE IF NOT EXISTS diretores (
     idDiretor INT PRIMARY KEY AUTO_INCREMENT,
