@@ -163,12 +163,60 @@
             <div id="listaReviews" class="reviews-list"><p class="estado-vazio">Carregando…</p></div>
             <button type="button" id="maisReviews" class="botao-secundario" hidden>Carregar mais</button>
         </section>
+
+        <section class="dashboard-container dashboard-view preset-container" data-dashboard-view="presets" aria-labelledby="presetsTitle" hidden>
+            <header class="preset-header">
+                <p class="preset-eyebrow">CATÁLOGO</p>
+                <h1 id="presetsTitle">PRESETS DE COLUNAS</h1>
+                <p>Crie conjuntos de colunas e selecione qual deles quer usar na prévia do catálogo.</p>
+            </header>
+
+            <section class="preset-saved" aria-labelledby="savedPresetsTitle">
+                <div class="saved-header">
+                    <h2 id="savedPresetsTitle">Presets salvos</h2>
+                    <button id="newPreset" type="button">Criar novo preset</button>
+                </div>
+                <p id="savedPresetsEmpty" hidden>Você ainda não salvou nenhum preset.</p>
+                <ul id="savedPresetsList" class="saved-presets-list"></ul>
+            </section>
+
+            <form id="presetForm" class="preset-form">
+                <label for="presetName">Nome do preset</label>
+                <input id="presetName" name="nome" type="text" maxlength="100" placeholder="Ex.: Filmes para analisar" required>
+
+                <fieldset>
+                    <legend>Colunas da tabela</legend>
+                    <div class="preset-columns" id="presetColumns"></div>
+                </fieldset>
+
+                <div class="preset-actions">
+                    <button class="preset-save" id="savePreset" type="submit">Criar preset</button>
+                    <button class="preset-delete" id="deletePreset" type="button" hidden>Excluir preset</button>
+                </div>
+            </form>
+
+            <p class="preset-message" id="presetMessage" role="status">Carregando seu preset e o catálogo...</p>
+
+            <section class="preset-preview" aria-labelledby="previewTitle">
+                <div class="preview-header">
+                    <h2 id="previewTitle">Prévia do catálogo</h2>
+                    <span id="previewCount"></span>
+                </div>
+                <div class="preset-table-wrap">
+                    <table class="preset-table">
+                        <thead id="presetTableHead"></thead>
+                        <tbody id="presetTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
     </main>
 
     <script src="../js/dashboard-shell.js"></script>
     <script src="../js/dashboard-router.js"></script>
     <script src="../js/dashboard-analytics.js"></script>
     <script src="../js/dashboard-relatorios.js"></script>
+    <script src="../js/dashboard_presets.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>
 </html>
