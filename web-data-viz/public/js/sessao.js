@@ -27,46 +27,34 @@ function validarAcessoAreaUsuario() {
         return false;
     }
 
-    var codigo = obterCodigoAcesso();
-    if (codigo === "USER0001" || !codigo) {
-        alert("Acesso negado: seu usuário (código " + (codigo || "não identificado") + ") não possui permissão para acessar esta área.");
-        window.location.href = "index.html";
-        return false;
-    }
-
     validarAcessoBackEnd();
-
     return true;
 }
 
 async function validarAcessoBackEnd() {
-    var idUsuario = sessionStorage.getItem("ID_USUARIO");
-    var idCargo = obterCodigoAcesso();
-
+    var token = sessionStorage.getItem("TOKEN_SESSAO");
     try {
         var resposta = await fetch("/usuarios/validar-acesso", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                idUsuarioServer: idUsuario,
-                idCargoServer: idCargo
-            })
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + (token || "")
+            },
+            body: JSON.stringify({ idUsuarioServer: sessionStorage.getItem("ID_USUARIO") })
         });
-
         if (!resposta.ok) {
             var dados = await resposta.json().catch(function () { return {}; });
-            alert(dados.mensagem || "Acesso negado pelo servidor.");
+            alert(dados.mensagem || dados.erro || "Acesso negado pelo servidor.");
             window.location.href = "index.html";
             return false;
         }
-
         return true;
     } catch (erro) {
-        console.warn("Validação local ativa. Erro ao consultar validação no servidor:", erro);
-        return true;
+        console.warn("Não foi possível validar o acesso à área no servidor:", erro);
+        window.location.href = "index.html";
+        return false;
     }
 }
-
 var validarAcesso = validarAcessoAreaUsuario;
 var validarSessaoAreaUsuario = validarAcessoAreaUsuario;
 

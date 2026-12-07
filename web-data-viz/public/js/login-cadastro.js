@@ -1,4 +1,4 @@
-if (window.location.hash === "#cadastro") {
+﻿if (window.location.hash === "#cadastro") {
         exibirCadastrar();
     }
 
@@ -46,7 +46,7 @@ if (window.location.hash === "#cadastro") {
                 guardarCodigoAcesso(resultado.idCargo);
             }
 
-            if (resultado.idCargo === "USER0001") {
+            if (resultado.idCargo !== "DATA0001" && resultado.idCargo !== "ADM0001") {
                 window.location.href = "index.html";
             } else {
                 window.location.href = "area-usuario.html";

@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     var navbar = document.createElement('nav');
     navbar.className = 'navbar';
     navbar.innerHTML = `
@@ -35,7 +35,7 @@
         var sair = document.getElementById('botaoSair');
         var perfil = document.getElementById('botaoPerfil');
         var cargo = obterCodigoAcesso();
-        var temAcessoArea = cargo === 'DATA0001' || cargo === 'ADMIN001';
+        var temAcessoArea = cargo === 'DATA0001' || cargo === 'ADM0001';
 
         cadastrar.style.display = autenticado ? 'none' : 'block';
         entrar.style.display = autenticado ? 'none' : 'block';

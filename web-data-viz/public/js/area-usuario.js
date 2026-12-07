@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     var token = sessionStorage.getItem("TOKEN_SESSAO");
     var usuario = null;
     var originalNome = "";
@@ -291,7 +291,7 @@
         originalNome = usuario.nome;
         document.getElementById("nome").value = usuario.nome;
         document.getElementById("email").value = usuario.email;
-        document.getElementById("cargo").value = usuario.idCargo === "ADMIN001" ? "Administrador" : "Analista de Conteúdo";
+        document.getElementById("cargo").value = usuario.idCargo === "ADM0001" ? "Administrador" : "Analista de Conteúdo";
         document.getElementById("boas-vindas").textContent = "Olá, " + usuario.nome;
         if (["#painel", "#suporte", "#configuracoes"].indexOf(window.location.hash) >= 0) {
             exibirTela(window.location.hash.slice(1));

@@ -39,7 +39,7 @@ function obterUsuarioAutenticado(req, res) {
 }
 
 function cargoPermitido(usuario) {
-    return usuario && (usuario.idCargo === "DATA0001" || usuario.idCargo === "ADMIN001");
+    return usuario && (usuario.idCargo === "DATA0001" || usuario.idCargo === "ADM0001");
 }
 
 function autenticar(req, res) {
@@ -296,20 +296,10 @@ async function validarTokenRecuperacao(req, res) {
 }
 
 function validarAcesso(req, res) {
-    var dados = req.body || {};
-    var idUsuario = dados.idUsuarioServer || dados.idUsuario;
-    var idCargo = dados.idCargoServer || dados.idCargo || dados.codigoAcessoServer || dados.codigoAcesso;
+    var idUsuario = obterUsuarioAutenticado(req, res);
 
     if (!idUsuario) {
         return res.status(401).json({ permitido: false, mensagem: "Usuário não autenticado." });
-    }
-
-    // Se o código informado for USER0001, barra imediatamente
-    if (idCargo === "USER0001") {
-        return res.status(403).json({
-            permitido: false,
-            mensagem: "Acesso negado: usuários com código USER0001 não possuem permissão para acessar esta área."
-        });
     }
 
     usuarioModel.verificarPermissao(idUsuario)
@@ -320,10 +310,10 @@ function validarAcesso(req, res) {
 
             var usuario = resultado[0];
 
-            if (usuario.idCargo === "USER0001") {
+            if (!cargoPermitido(usuario)) {
                 return res.status(403).json({
                     permitido: false,
-                    mensagem: "Acesso negado: usuários com código USER0001 não possuem permissão para acessar esta área."
+                    mensagem: "Acesso negado: esta área é restrita aos cargos DATA e ADM."
                 });
             }
 
@@ -337,13 +327,6 @@ function validarAcesso(req, res) {
         })
         .catch(function (erro) {
             console.error("Houve um erro ao validar acesso do usuário no banco:", erro);
-            // Fallback caso banco esteja offline, mas cargo do token/sessão foi validado
-            if (idCargo && idCargo !== "USER0001") {
-                return res.status(200).json({
-                    permitido: true,
-                    mensagem: "Acesso autorizado."
-                });
-            }
             res.status(500).json({ permitido: false, erro: "Não foi possível verificar as permissões do usuário." });
         });
 }

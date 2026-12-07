@@ -319,7 +319,7 @@ CREATE TABLE IF NOT EXISTS relatorio (
 INSERT IGNORE INTO cargo (idCargo, nomeCargo) VALUES
     ('USER0001', 'Usuário Comum'),
     ('DATA0001', 'Analista de Dados de Conteúdo'),
-    ('ADMIN001', 'Administrador');
+    ('ADM0001', 'Administrador');
 
 INSERT IGNORE INTO genero (idGenero, nome) VALUES
     (1, 'Thriller'),
