@@ -186,7 +186,7 @@
             var insuficiente = item.codigoQuadrante === "DADOS_INSUFICIENTES";
             var motivo = insuficiente ? ' title="' + textoSeguro(item.motivoDadosInsuficientes) + '"' : "";
             var tag = insuficiente ? " insuficiente" : "";
-            return "<tr><td>" + textoSeguro(item.titulo) + "</td><td>" + numero(item.popularidade) + "</td><td>" + numero(item.avaliacao, 1) + "</td><td>" + textoSeguro(item.generos.join(", ") || "—") + "</td><td><span class=\"categoria-estrategica" + tag + "\"" + motivo + ">" + textoSeguro(item.categoriaEstrategica) + "</span></td></tr>";
+            return "<tr><td>" + textoSeguro(item.titulo) + "</td><td>" + numero(item.popularidade) + "</td><td>" + numero(item.avaliacao, 1) + "</td><td>" + textoSeguro(item.generos.map(g => g.nome).join(", ") || "—") + "</td><td><span class=\"categoria-estrategica" + tag + "\"" + motivo + ">" + textoSeguro(item.categoriaEstrategica) + "</span></td></tr>";
         }).join("");
     }
 
