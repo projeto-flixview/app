@@ -151,6 +151,7 @@
         else tbody.innerHTML = generos.map(function (item) {
             return "<tr><td>" + textoSeguro(item.genero) + "</td><td>" + numero(item.mediaAvaliacao, 2) + "</td><td>" + numero(item.quantidadeTitulos, 0) + "</td></tr>";
         }).join("");
+        configurarListaExpansivel(tbody, document.getElementById("toggleGeneros"), 5);
 
         if (graficoGeneros) graficoGeneros.destroy();
         if (typeof Chart === "undefined") return;
@@ -165,15 +166,36 @@
         });
     }
 
+    function configurarListaExpansivel(tbody, botao, limite) {
+        var linhas = Array.from(tbody.querySelectorAll("tr"));
+        var expandida = botao.getAttribute("aria-expanded") === "true";
+        botao.hidden = linhas.length <= limite;
+        linhas.forEach(function (linha, indice) { linha.hidden = !expandida && indice >= limite; });
+        botao.textContent = expandida ? "Exibir menos" : "Exibir mais";
+        botao.setAttribute("aria-expanded", expandida ? "true" : "false");
+    }
+
+    [
+        ["toggleGeneros", "tabelaGeneros"],
+        ["toggleAtencao", "tabelaAtencao"]
+    ].forEach(function (configuracao) {
+        var botao = document.getElementById(configuracao[0]);
+        botao.addEventListener("click", function () {
+            botao.setAttribute("aria-expanded", botao.getAttribute("aria-expanded") === "true" ? "false" : "true");
+            configurarListaExpansivel(document.getElementById(configuracao[1]), botao, 5);
+        });
+    });
+
     function renderizarAtencao(titulos) {
         var corpo = document.getElementById("tabelaAtencao");
-        if (!titulos.length) { corpo.innerHTML = '<tr><td colspan="5">Nenhum título corresponde aos filtros.</td></tr>'; return; }
+        if (!titulos.length) { corpo.innerHTML = '<tr><td colspan="5">Nenhum título corresponde aos filtros.</td></tr>'; configurarListaExpansivel(corpo, document.getElementById("toggleAtencao"), 5); return; }
         corpo.innerHTML = titulos.map(function (item) {
             var insuficiente = item.codigoQuadrante === "DADOS_INSUFICIENTES";
             var motivo = insuficiente ? ' title="' + textoSeguro(item.motivoDadosInsuficientes) + '"' : "";
             var tag = insuficiente ? " insuficiente" : "";
             return "<tr><td>" + textoSeguro(item.titulo) + "</td><td>" + numero(item.popularidade) + "</td><td>" + numero(item.avaliacao, 1) + "</td><td>" + textoSeguro(item.generos.map(g => g.nome).join(", ") || "—") + "</td><td><span class=\"categoria-estrategica" + tag + "\"" + motivo + ">" + textoSeguro(item.categoriaEstrategica) + "</span></td></tr>";
         }).join("");
+        configurarListaExpansivel(corpo, document.getElementById("toggleAtencao"), 5);
     }
 
     function formatarFiltros(filtrosAplicados) {
@@ -191,7 +213,7 @@
             alvo.innerHTML = '<p class="estado-vazio">Não há achados que atinjam os critérios de volume e diferença neste recorte. Com poucos títulos avaliados, as medianas e comparações podem não ser representativas.</p>';
             return;
         }
-        var classe = { Positivo: "positivo", Alerta: "alerta", Oportunidade: "oportunidade", Risco: "risco" };
+        var classe = { positivo: "positivo", alerta: "alerta", atenção: "alerta", oportunidade: "oportunidade", risco: "risco" };
         alvo.innerHTML = insights.map(function (insight) {
             var metricas = insight.metricas || {};
             var evidencia;
@@ -202,7 +224,9 @@
                 evidencia = metricas.titulosAvaliados + " título(s) avaliados de " + metricas.quantidadeTitulos + " no gênero · média " + numero(metricas.mediaAvaliacao, 2) + " · mediana entre gêneros " + numero(metricas.medianaAvaliacaoGeneros, 2);
                 if (metricas.medianaPresencaGeneros !== undefined) evidencia += " · mediana de presença " + numero(metricas.medianaPresencaGeneros, 0);
             }
-            return '<article class="insight-card ' + (classe[insight.categoria] || "") + '"><span class="insight-categoria">' + textoSeguro(insight.categoria) + '</span><h2>' + textoSeguro(insight.titulo) + '</h2><p>' + textoSeguro(insight.descricao) + '</p><p class="insight-metricas"><strong>Evidência</strong> · ' + textoSeguro(evidencia) + '</p></article>';
+            var categoriaNormalizada = typeof insight.categoria === "string" ? insight.categoria.trim().toLocaleLowerCase("pt-BR") : "";
+            var classeVisual = classe[categoriaNormalizada] || "neutro";
+            return '<article class="insight-card ' + classeVisual + '"><span class="insight-categoria">' + textoSeguro(insight.categoria) + '</span><h2>' + textoSeguro(insight.titulo) + '</h2><p>' + textoSeguro(insight.descricao) + '</p><p class="insight-metricas"><strong>Evidência</strong> · ' + textoSeguro(evidencia) + '</p></article>';
         }).join("");
     }
 

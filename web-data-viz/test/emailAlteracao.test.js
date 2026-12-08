@@ -101,7 +101,9 @@ test("valida token recém-gerado, rejeita token substituído, inválido e reutil
     await service.solicitar(7, "novo@example.com");
     await service.reenviarLink(7);
     var linkRecente = emailService.linkEnviado.token;
-    assert.equal(await service.autorizar(linkRecente), "Autorização confirmada. Enviamos um código de seis dígitos para o novo e-mail.");
+    var autorizacao = await service.autorizar(linkRecente);
+    assert.equal(autorizacao.mensagem, "Autorização confirmada. Enviamos um código de seis dígitos para o novo e-mail.");
+    assert.equal(autorizacao.emailMascarado, "no***@example.com");
     await assert.rejects(service.autorizar(linkRecente), { status: 400 });
     await assert.rejects(service.autorizar("a".repeat(64)), { status: 400 });
 });
@@ -124,6 +126,14 @@ test("estado e cooldown da solicitação vêm do banco após reinicialização d
     var estado = await service.pendente(7);
     assert.equal(estado.pendente, true);
     assert.equal(estado.segundosParaReenvio, 37);
+});
+
+test("interface de link consumido apresenta contexto seguro sem depender de sessão", function () {
+    var js = fs.readFileSync(path.join(__dirname, "..", "public", "js", "area-usuario.js"), "utf8");
+    assert.match(js, /emailMascarado/);
+    assert.match(js, /Confirmação da solicitação/);
+    assert.match(js, /if \(!token\)[\s\S]*?if \(linkAutorizado \|\| tokenAutorizacaoEmail\)/);
+    assert.match(js, /form-conta.*hidden = true/);
 });
 
 test("autorização não atualiza o e-mail da conta antes da confirmação do código", function () {

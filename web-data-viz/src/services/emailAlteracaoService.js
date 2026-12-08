@@ -75,19 +75,23 @@ async function autorizar(token) {
         console.error("Falha ao enviar código para novo e-mail:", envioErro.message);
         throw erro("A autorização foi registrada, mas não foi possível enviar o código. Contate o suporte.", 503);
     }
-    return "Autorização confirmada. Enviamos um código de seis dígitos para o novo e-mail.";
+    return { mensagem: "Autorização confirmada. Enviamos um código de seis dígitos para o novo e-mail.", emailMascarado: mascararEmail(solicitacao.emailNovo) };
+}
+
+function mascararEmail(email) {
+    var partes = email.split("@");
+    var nome = partes[0];
+    return (nome.length < 3 ? nome.charAt(0) + "***" : nome.slice(0, 2) + "***") + "@" + partes[1];
 }
 
 async function pendente(idUsuario) {
     var solicitacao = await emailAlteracaoModel.pendente(idUsuario);
     if (!solicitacao) return { pendente: false, autorizado: false, segundosParaReenvio: 0 };
-    var partes = solicitacao.emailNovo.split("@");
-    var nome = partes[0];
-    var mascarado = nome.length < 3 ? nome.charAt(0) + "***" : nome.slice(0, 2) + "***";
+
     return {
         pendente: true,
         autorizado: Boolean(solicitacao.autorizado),
-        emailMascarado: mascarado + "@" + partes[1],
+        emailMascarado: mascararEmail(solicitacao.emailNovo),
         segundosParaReenvio: Number(solicitacao.segundosRestantes || 0)
     };
 }

@@ -339,7 +339,7 @@
             if (!resposta.ok) throw new Error(dados.erro || "Não foi possível autorizar a alteração.");
             return dados;
         }).then(function (dados) {
-            mostrarFeedbackEmail(dados.mensagem + " Entre na sua conta para informar o código enviado ao novo endereço.", "sucesso");
+            mostrarFeedbackEmail(dados.mensagem + " O código foi enviado para " + dados.emailMascarado + ". Entre na sua conta para concluir a confirmação.", "sucesso");
             window.history.replaceState({}, "", window.location.pathname + window.location.hash);
             return true;
         }).catch(function (erro) {
@@ -355,6 +355,11 @@
                 document.getElementById("tela-painel").hidden = false;
                 document.getElementById("tela-suporte").hidden = true;
                 document.getElementById("tela-configuracoes").hidden = true;
+                document.getElementById("boas-vindas").textContent = "Autorização de alteração de e-mail";
+                document.getElementById("titulo-conta").textContent = "Confirmação da solicitação";
+                document.getElementById("form-conta").hidden = true;
+                document.getElementById("btn-editar").hidden = true;
+                document.getElementById("reenvio-link-email").hidden = true;
                 return;
             }
             return mostrarErroAutenticacao(new Error("Sessão não encontrada."));
