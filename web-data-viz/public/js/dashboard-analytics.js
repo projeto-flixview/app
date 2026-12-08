@@ -80,6 +80,31 @@
             : "Medianas do recorte — popularidade: " + numero(limites.popularidade) + " · avaliação: " + numero(limites.avaliacao, 2) + ". Títulos na análise: " + (dadosAtuais.quadrantes.quantidadeTitulosValidos || 0) + ".";
     }
 
+    function renderizarContextoQuadrantes(limites) {
+        var contexto = document.getElementById("limitesQuadrantes");
+        contexto.replaceChildren();
+        if (limites.popularidade === null || limites.avaliacao === null) {
+            contexto.textContent = formatarContexto(limites);
+            return;
+        }
+
+        var titulo = document.createElement("span");
+        titulo.className = "contexto-quadrantes-titulo";
+        titulo.textContent = "Medianas do recorte";
+        contexto.appendChild(titulo);
+
+        [
+            { classe: "popularidade", texto: "Popularidade: " + numero(limites.popularidade) },
+            { classe: "avaliacao", texto: "Avaliação: " + numero(limites.avaliacao, 2) },
+            { classe: "quantidade", texto: "Títulos na análise: " + (dadosAtuais.quadrantes.quantidadeTitulosValidos || 0) }
+        ].forEach(function (item) {
+            var indicador = document.createElement("span");
+            indicador.className = "contexto-quadrantes-item contexto-quadrantes-" + item.classe;
+            indicador.textContent = item.texto;
+            contexto.appendChild(indicador);
+        });
+    }
+
     function criarGraficoDispersao(canvasId, dados, limites) {
         var canvas = document.getElementById(canvasId);
         if (!canvas || typeof Chart === "undefined") return null;
@@ -135,7 +160,8 @@
 
     function renderizarDispersoes(dados) {
         var limites = dados.quadrantes.limites;
-        ["limitesQuadrantes", "limitesQuadrantesDesempenho"].forEach(function (id) { document.getElementById(id).textContent = formatarContexto(limites); });
+        renderizarContextoQuadrantes(limites);
+        document.getElementById("limitesQuadrantesDesempenho").textContent = formatarContexto(limites);
         var semDados = dados.quadrantes.pontos.length === 0;
         document.getElementById("semPontos").hidden = !semDados;
         document.getElementById("semPontosDesempenho").hidden = !semDados;
