@@ -1242,11 +1242,12 @@ body.menu-recolhido .main-content { margin-left: var(--dashboard-nav-closed); }
 .insight-card.oportunidade { border-left: 3px solid #3498db; border-radius: 10px; }
 .insight-card.risco { border-left: 3px solid #e50914; border-radius: 10px; }
 .insights-contexto { margin: 12px 0 18px; padding: 10px 12px; color: #c8c8c8; background: #111; border-left: 3px solid #e50914; font-size: 13px; line-height: 1.5; }
-.insights-grid .insight-card { min-width: 0; padding: 18px 20px; background: #111; border: 1px solid #383838; border-left: 3px solid #e50914; border-radius: 10px; }
-.insights-grid .insight-card.positivo { border-left-color: #e50914; }
-.insights-grid .insight-card.alerta { border-left-color: #ff4b53; }
-.insights-grid .insight-card.oportunidade { border-left-color: #b20710; }
-.insights-grid .insight-card.risco { border-left-color: #8b050c; }
+.insights-grid .insight-card { min-width: 0; padding: 18px 20px; background: #111; border: 1px solid #383838; border-left: 3px solid #777; border-radius: 10px; }
+.insights-grid .insight-card.positivo { border-left-color: #2ecc71; }
+.insights-grid .insight-card.alerta { border-left-color: #f1c40f; }
+.insights-grid .insight-card.oportunidade { border-left-color: #3498db; }
+.insights-grid .insight-card.risco { border-left-color: #e50914; }
+.insights-grid .insight-card.neutro { border-left-color: #777; }
 .insight-categoria { display: inline-block; margin-bottom: 9px; color: #ff5a62; font: 11px Poppins, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .insights-grid .insight-card h2 { margin-bottom: 8px; line-height: 1.4; overflow-wrap: anywhere; }
 .insights-grid .insight-card .insight-metricas { margin-top: 14px; padding-top: 11px; color: #bdbdbd; border-top: 1px solid #383838; font-size: 12px; overflow-wrap: anywhere; }
@@ -1556,9 +1557,28 @@ body.pagina-dashboard .analise-heading h2 {
 }
 
 body.pagina-dashboard .analise-heading p {
+    max-width: 100%;
     font-size: 12px;
     line-height: 1.4;
+    letter-spacing: normal;
+    word-spacing: normal;
+    white-space: normal;
+    overflow-wrap: break-word;
 }
+
+body.pagina-dashboard .botao-lista-expansivel {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: #c9c9c9;
+    font: 500 13px/1.4 Poppins, sans-serif;
+    text-decoration: underline;
+    cursor: pointer;
+}
+body.pagina-dashboard .botao-lista-expansivel:hover { color: #fff; }
+body.pagina-dashboard .botao-lista-expansivel[hidden] { display: none; }
 
 body.pagina-dashboard .metricas-contexto {
     line-height: 1.4;
