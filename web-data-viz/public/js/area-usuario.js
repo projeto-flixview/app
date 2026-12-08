@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     var token = sessionStorage.getItem("TOKEN_SESSAO");
     var usuario = null;
     var originalNome = "";
@@ -22,6 +22,13 @@
             }
             return dados;
         });
+    }
+
+    function mostrarFeedbackEmail(mensagem, tipo) {
+        var feedback = document.getElementById("feedback-email");
+        feedback.textContent = mensagem || "";
+        feedback.classList.toggle("erro", tipo === "erro");
+        feedback.classList.toggle("sucesso", tipo === "sucesso");
     }
 
     function exibirTela(nome) {
@@ -87,7 +94,7 @@
         document.getElementById("email").disabled = true;
         document.getElementById("acoes-edicao").hidden = true;
         document.getElementById("btn-editar").hidden = false;
-        document.getElementById("mensagem-conta").textContent = "";
+        mostrarFeedbackEmail("");
     }
 
     document.getElementById("btn-cancelar").addEventListener("click", cancelarEdicao);
@@ -103,29 +110,78 @@
                 if (emailNovo.toLowerCase() !== usuario.email.toLowerCase()) {
                     return request("/usuarios/me/email", { method: "POST", body: JSON.stringify({ novoEmail: emailNovo }) })
                         .then(function (resultado) {
-                            document.getElementById("mensagem-conta").textContent = resultado.mensagem;
+                            mostrarFeedbackEmail(resultado.mensagem, "sucesso");
                             cancelarEdicao();
-                            document.getElementById("mensagem-conta").textContent = resultado.mensagem;
+                            mostrarFeedbackEmail(resultado.mensagem, "sucesso");
                         });
                 }
                 cancelarEdicao();
-                document.getElementById("mensagem-conta").textContent = "Dados atualizados.";
+                mostrarFeedbackEmail("Dados atualizados.", "sucesso");
             })
-            .catch(function (erro) { document.getElementById("mensagem-conta").textContent = erro.message; });
+            .catch(function (erro) { mostrarFeedbackEmail(erro.message, "erro"); });
     });
 
     var linkReenviarCodigo = document.getElementById("link-reenviar-codigo-email");
     var statusReenvioCodigo = document.getElementById("status-reenvio-codigo-email");
-    var mensagemCodigoEmail = document.getElementById("mensagem-codigo-email");
     var contadorCooldownReenvio;
     var fimCooldownReenvio = 0;
     var reenvioCodigoEmAndamento = false;
+    var prefixoFeedbackReenvioCodigo = "";
+    var linkReenviarLink = document.getElementById("link-reenviar-link-email");
+    var statusReenvioLink = document.getElementById("status-reenvio-link-email");
+    var contadorCooldownLink;
+    var fimCooldownLink = 0;
+    var reenvioLinkEmAndamento = false;
+    var prefixoFeedbackReenvioLink = "";
+    var tipoFeedbackReenvioLink = "sucesso";
 
-    function definirMensagemCodigoEmail(texto, tipo) {
-        mensagemCodigoEmail.textContent = texto || "";
-        mensagemCodigoEmail.classList.toggle("sucesso", tipo === "sucesso");
-        mensagemCodigoEmail.classList.toggle("erro", tipo === "erro");
+    function atualizarControleReenvioLink() {
+        var segundos = Math.max(0, Math.ceil((fimCooldownLink - Date.now()) / 1000));
+        var bloqueado = reenvioLinkEmAndamento || segundos > 0;
+        linkReenviarLink.classList.toggle("desabilitado", bloqueado);
+        linkReenviarLink.setAttribute("aria-disabled", bloqueado ? "true" : "false");
+        linkReenviarLink.tabIndex = bloqueado ? -1 : 0;
+        statusReenvioLink.textContent = reenvioLinkEmAndamento ? "Reenviando link..." : "";
+        if (segundos > 0 && prefixoFeedbackReenvioLink) {
+            mostrarFeedbackEmail(prefixoFeedbackReenvioLink + " Você poderá solicitar outro link em " + segundos + " segundos.", tipoFeedbackReenvioLink);
+        }
     }
+
+    function iniciarCooldownLink(segundos) {
+        fimCooldownLink = Date.now() + Number(segundos || 60) * 1000;
+        clearInterval(contadorCooldownLink);
+        contadorCooldownLink = setInterval(function () {
+            if (Date.now() >= fimCooldownLink) clearInterval(contadorCooldownLink);
+            atualizarControleReenvioLink();
+        }, 1000);
+        atualizarControleReenvioLink();
+    }
+
+    linkReenviarLink.addEventListener("click", function (evento) {
+        evento.preventDefault();
+        if (reenvioLinkEmAndamento || Date.now() < fimCooldownLink) return;
+        reenvioLinkEmAndamento = true;
+        atualizarControleReenvioLink();
+        request("/usuarios/me/email/reenviar-link", { method: "POST" })
+            .then(function (dados) {
+                prefixoFeedbackReenvioLink = "Novo link enviado! O anterior foi invalidado.";
+                tipoFeedbackReenvioLink = "sucesso";
+                mostrarFeedbackEmail(prefixoFeedbackReenvioLink + " Você poderá solicitar outro link em " + (dados.segundosParaReenvio || 60) + " segundos.", "sucesso");
+                document.getElementById("reenvio-link-email").hidden = false;
+                iniciarCooldownLink(dados.segundosParaReenvio || 60);
+            })
+            .catch(function (erro) {
+                prefixoFeedbackReenvioLink = erro.message;
+                tipoFeedbackReenvioLink = "erro";
+                mostrarFeedbackEmail(erro.message, "erro");
+                document.getElementById("reenvio-link-email").hidden = false;
+                if (erro.dados && erro.dados.segundosRestantes > 0) iniciarCooldownLink(erro.dados.segundosRestantes);
+            })
+            .finally(function () {
+                reenvioLinkEmAndamento = false;
+                atualizarControleReenvioLink();
+            });
+    });
 
     function atualizarControleReenvio() {
         var segundos = Math.max(0, Math.ceil((fimCooldownReenvio - Date.now()) / 1000));
@@ -133,12 +189,9 @@
         linkReenviarCodigo.classList.toggle("desabilitado", bloqueado);
         linkReenviarCodigo.setAttribute("aria-disabled", bloqueado ? "true" : "false");
         linkReenviarCodigo.tabIndex = bloqueado ? -1 : 0;
-        if (reenvioCodigoEmAndamento) {
-            statusReenvioCodigo.textContent = "Reenviando código...";
-        } else if (segundos > 0) {
-            statusReenvioCodigo.textContent = "Você poderá solicitar outro código em " + segundos + "s.";
-        } else {
-            statusReenvioCodigo.textContent = "";
+        statusReenvioCodigo.textContent = reenvioCodigoEmAndamento ? "Reenviando código..." : "";
+        if (segundos > 0 && prefixoFeedbackReenvioCodigo) {
+            mostrarFeedbackEmail(prefixoFeedbackReenvioCodigo + " Você poderá solicitar outro código em " + segundos + " segundos.", "sucesso");
         }
     }
 
@@ -167,22 +220,29 @@
             var formCodigo = document.getElementById("form-codigo-email");
             formCodigo.hidden = !dados.pendente || !dados.autorizado;
             if (dados.pendente && !dados.autorizado) {
-                document.getElementById("status-email-pendente").textContent = "Aguardando autorização pelo link enviado ao e-mail atual.";
-                document.getElementById("mensagem-conta").textContent = "Solicitação pendente: autorize a alteração pelo link enviado ao e-mail atual.";
+                document.getElementById("reenvio-link-email").hidden = false;
+                prefixoFeedbackReenvioLink = "Solicitação pendente. Autorize pelo link enviado ao seu e-mail atual.";
+                mostrarFeedbackEmail(prefixoFeedbackReenvioLink, "preservar-etapa");
+                if (dados.segundosParaReenvio > 0) iniciarCooldownLink(dados.segundosParaReenvio);
+                else atualizarControleReenvioLink();
             } else if (dados.pendente && dados.autorizado) {
-                document.getElementById("status-email-pendente").textContent = "Autorização concluída. Verifique a caixa de entrada e informe o código enviado para " + dados.emailMascarado + ".";
-                document.getElementById("mensagem-conta").textContent = "A autorização foi concluída. Informe o código enviado ao novo endereço.";
+                document.getElementById("reenvio-link-email").hidden = true;
+                prefixoFeedbackReenvioCodigo = "Autorização concluída. Informe o código enviado para " + dados.emailMascarado + ".";
+                mostrarFeedbackEmail(prefixoFeedbackReenvioCodigo, "sucesso");
                 if (dados.segundosParaReenvio > 0) {
                     iniciarCooldownReenvio(dados.segundosParaReenvio);
                 } else {
                     atualizarControleReenvio();
                 }
             } else {
+                document.getElementById("reenvio-link-email").hidden = true;
+                clearInterval(contadorCooldownLink);
+                fimCooldownLink = 0;
                 pararCooldownReenvio();
-                document.getElementById("mensagem-conta").textContent = "";
+                mostrarFeedbackEmail("");
             }
         }).catch(function (erro) {
-            document.getElementById("mensagem-conta").textContent = erro.message;
+            mostrarFeedbackEmail(erro.message, "erro");
         });
     }
 
@@ -190,16 +250,19 @@
         evento.preventDefault();
         if (reenvioCodigoEmAndamento || Date.now() < fimCooldownReenvio) return;
         reenvioCodigoEmAndamento = true;
-        definirMensagemCodigoEmail("", "");
+        prefixoFeedbackReenvioCodigo = "";
+        mostrarFeedbackEmail("", "preservar-etapa");
         atualizarControleReenvio();
         request("/usuarios/me/email/reenviar-codigo", { method: "POST" })
             .then(function (dados) {
                 document.getElementById("codigo-email").value = "";
-                definirMensagemCodigoEmail(dados.mensagem, "sucesso");
+                prefixoFeedbackReenvioCodigo = "Novo código enviado.";
+                mostrarFeedbackEmail(prefixoFeedbackReenvioCodigo + " Você poderá solicitar outro código em " + (dados.segundosParaReenvio || 60) + " segundos.", "sucesso");
                 iniciarCooldownReenvio(dados.segundosParaReenvio || 60);
             })
             .catch(function (erro) {
-                definirMensagemCodigoEmail(erro.message, "erro");
+                prefixoFeedbackReenvioCodigo = "";
+                mostrarFeedbackEmail(erro.message, "erro");
                 if (erro.dados && erro.dados.segundosRestantes > 0) {
                     iniciarCooldownReenvio(erro.dados.segundosRestantes);
                 }
@@ -219,10 +282,10 @@
                 document.getElementById("email").value = dados.email;
                 document.getElementById("form-codigo-email").hidden = true;
                 pararCooldownReenvio();
-                definirMensagemCodigoEmail(dados.mensagem, "sucesso");
-                document.getElementById("mensagem-conta").textContent = dados.mensagem;
+                prefixoFeedbackReenvioCodigo = "";
+                mostrarFeedbackEmail(dados.mensagem, "sucesso");
             })
-            .catch(function (erro) { definirMensagemCodigoEmail(erro.message, "erro"); });
+            .catch(function (erro) { mostrarFeedbackEmail(erro.message, "erro"); });
     });
 
     document.getElementById("btn-mudar-senha").addEventListener("click", function () {
@@ -267,25 +330,35 @@
     });
 
     var autorizacaoEmailConcluida = tokenAutorizacaoEmail
-        ? fetch("/usuarios/me/email/autorizar", {
+        ? fetch("/usuarios/email/autorizar", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ token: tokenAutorizacaoEmail })
         }).then(async function (resposta) {
             var dados = await resposta.json().catch(function () { return {}; });
             if (!resposta.ok) throw new Error(dados.erro || "Não foi possível autorizar a alteração.");
-            window.history.replaceState({}, "", window.location.pathname + window.location.hash);
             return dados;
         }).then(function (dados) {
-            alert(dados.mensagem);
+            mostrarFeedbackEmail(dados.mensagem + " Entre na sua conta para informar o código enviado ao novo endereço.", "sucesso");
+            window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+            return true;
         }).catch(function (erro) {
             window.history.replaceState({}, "", window.location.pathname + window.location.hash);
-            alert(erro.message);
+            mostrarFeedbackEmail(erro.message, "erro");
+            return false;
         })
-        : Promise.resolve();
+        : Promise.resolve(false);
 
-    autorizacaoEmailConcluida.then(function () {
-        if (!token) return mostrarErroAutenticacao(new Error("Sessão não encontrada."));
+    autorizacaoEmailConcluida.then(function (linkAutorizado) {
+        if (!token) {
+            if (linkAutorizado || tokenAutorizacaoEmail) {
+                document.getElementById("tela-painel").hidden = false;
+                document.getElementById("tela-suporte").hidden = true;
+                document.getElementById("tela-configuracoes").hidden = true;
+                return;
+            }
+            return mostrarErroAutenticacao(new Error("Sessão não encontrada."));
+        }
         return request("/usuarios/me").then(function (dados) {
         usuario = dados.usuario;
         originalNome = usuario.nome;

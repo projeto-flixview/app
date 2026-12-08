@@ -35,16 +35,18 @@
                     <div class="campo"><label for="cargo">Cargo</label><input id="cargo" name="cargo" type="text" disabled></div>
                     <div class="acoes-edicao" id="acoes-edicao" hidden><button class="botao primario" type="submit">Salvar</button><button class="botao secundario" id="btn-cancelar" type="button">Cancelar</button></div>
                 </form>
-                <p class="mensagem" id="mensagem-conta" role="status"></p>
+                <p class="mensagem" id="feedback-email" role="status" aria-live="polite"></p>
+                <div id="reenvio-link-email" hidden>
+                    <a href="#" id="link-reenviar-link-email" class="link-reenvio-email" role="button">Não recebeu o link? Solicitar novo link de autorização</a>
+                    <span id="status-reenvio-link-email" class="status-reenvio-email" role="status" aria-live="polite"></span>
+                </div>
                 <form id="form-codigo-email" class="confirmacao-email" hidden>
-                    <p id="status-email-pendente" class="descricao-email"></p>
                     <div class="reenvio-codigo-email">
                         <a href="#" id="link-reenviar-codigo-email" class="link-reenvio-email" role="button">Não recebeu o email? clique aqui para receber um novo código</a>
                         <span id="status-reenvio-codigo-email" class="status-reenvio-email" role="status" aria-live="polite"></span>
                     </div>
                     <div class="campo"><label for="codigo-email">Código enviado ao novo e-mail</label><input id="codigo-email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
                     <button class="botao primario" type="submit">Confirmar novo e-mail</button>
-                    <p class="mensagem" id="mensagem-codigo-email" role="status"></p>
                 </form>
             </section>
         </section>

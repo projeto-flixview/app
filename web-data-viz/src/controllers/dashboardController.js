@@ -152,7 +152,7 @@ async function buscar(req, res) {
 
 async function identificarInsights(req, res) {
     try {
-        var filtros = normalizarFiltros({});
+        var filtros = normalizarFiltros(req.body && req.body.filtros);
         var rows = await dashboardModel.obterCatalogo(filtros);
         var resultado = analyticsService.analisar(rows, filtros);
         var novosInsights = await dashboardModel.salvarInsights(

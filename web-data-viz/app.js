@@ -27,6 +27,10 @@ app.use("/dashboard", dashboardRoutes);
 app.use("/presets", presetRouter);
 app.use("/detalhes-titulo", detalhesTitulo);
 app.use("/", indexRouter);
+app.use(function (req, res, next) {
+    if (req.path.startsWith("/usuarios")) res.set("Content-Type", "application/json; charset=utf-8");
+    next();
+});
 app.use("/usuarios", usuarioRouter);
 app.use("/titulos", tituloRouter);
 

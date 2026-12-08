@@ -1092,7 +1092,7 @@ body .dashboard-sidebar .menu-icon {
 body .dashboard-sidebar .menu-dashboard .menu-icon { background-image: url('../assets/icon/dash_branca.png'); }
 body .dashboard-sidebar .menu-insights .menu-icon { background-image: url('../assets/icon/lampada_branca.png'); }
 body .dashboard-sidebar .menu-desempenho .menu-icon { background-image: url('../assets/icon/catalogo_branco.png'); }
-body .dashboard-sidebar .menu-presets .menu-icon { background-image: url('../assets/icon/preset_branco.png'); }
+body .dashboard-sidebar .menu-presets .menu-icon { background-image: url('../assets/icon/preset_banco.png'); }
 body .dashboard-sidebar .menu-reviews .menu-icon { background-image: url('../assets/icon/review-branco.png'); }
 body .dashboard-sidebar .menu-presets:hover .menu-icon,
 body .dashboard-sidebar .menu-presets.active .menu-icon { background-image: url('../assets/icon/preset_vermelho.png'); }
@@ -1241,6 +1241,16 @@ body.menu-recolhido .main-content { margin-left: var(--dashboard-nav-closed); }
 .insight-card.alerta { border-left: 3px solid #f1c40f; border-radius: 10px; }
 .insight-card.oportunidade { border-left: 3px solid #3498db; border-radius: 10px; }
 .insight-card.risco { border-left: 3px solid #e50914; border-radius: 10px; }
+.insights-contexto { margin: 12px 0 18px; padding: 10px 12px; color: #c8c8c8; background: #111; border-left: 3px solid #e50914; font-size: 13px; line-height: 1.5; }
+.insights-grid .insight-card { min-width: 0; padding: 18px 20px; background: #111; border: 1px solid #383838; border-left: 3px solid #e50914; border-radius: 10px; }
+.insights-grid .insight-card.positivo { border-left-color: #e50914; }
+.insights-grid .insight-card.alerta { border-left-color: #ff4b53; }
+.insights-grid .insight-card.oportunidade { border-left-color: #b20710; }
+.insights-grid .insight-card.risco { border-left-color: #8b050c; }
+.insight-categoria { display: inline-block; margin-bottom: 9px; color: #ff5a62; font: 11px Poppins, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.insights-grid .insight-card h2 { margin-bottom: 8px; line-height: 1.4; overflow-wrap: anywhere; }
+.insights-grid .insight-card .insight-metricas { margin-top: 14px; padding-top: 11px; color: #bdbdbd; border-top: 1px solid #383838; font-size: 12px; overflow-wrap: anywhere; }
+.insight-metricas strong { color: #fff; }
 
 .insight-card h2 {
     margin: 0 0 12px;
@@ -1855,6 +1865,8 @@ body.pagina-presets .dashboard-sidebar .menu-presets .menu-icon {
     min-height: 95vh;
     padding: 32px;
 }
+
+.preset-container .preset-header h1 { font-family: "Bebas", sans-serif; font-size: 48px; }
 
 .preset-header {
     margin-bottom: 24px;

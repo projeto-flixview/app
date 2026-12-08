@@ -75,61 +75,76 @@ function criarInsight(scopeHash, tipo, categoria, titulo, descricao, metricas, e
 }
 
 function gerarInsights(titulos, porGenero, limites, filtros, scopeHash) {
+    var minimoGrupo = 3;
+    var limiteConcentracao = 0.4;
+    var maxInsights = 4;
     var grupos = new Map();
-    titulos.forEach(function (titulo) {
+    var classificados = titulos.filter(function (titulo) {
         var quadrante = classificarQuadrante(titulo, limites);
-        if (quadrante.codigo === "DADOS_INSUFICIENTES") return;
+        if (quadrante.codigo === "DADOS_INSUFICIENTES") return false;
         if (!grupos.has(quadrante.codigo)) grupos.set(quadrante.codigo, []);
         grupos.get(quadrante.codigo).push(titulo);
+        return true;
     });
+    var candidatos = [];
+    var definicoes = {
+        POPULAR_BEM_AVALIADO: { categoria: "Positivo", observacao: "combina interesse e avaliação acima das medianas", atencao: "Essa concentração descreve o núcleo de maior tração do recorte." },
+        POPULAR_AVALIACAO_BAIXA: { categoria: "Alerta", observacao: "tem popularidade alta, mas avaliação abaixo da mediana", atencao: "O contraste entre interesse e avaliação merece acompanhamento." },
+        POUCO_POPULAR_BEM_AVALIADO: { categoria: "Oportunidade", observacao: "tem avaliação alta, mas popularidade abaixo da mediana", atencao: "A diferença entre avaliação e alcance pode indicar espaço para ampliar a descoberta." },
+        POUCO_POPULAR_AVALIACAO_BAIXA: { categoria: "Risco", observacao: "fica abaixo das medianas de popularidade e avaliação", atencao: "A combinação sinaliza um grupo que pode merecer revisão no catálogo." }
+    };
+    var quantidadeValida = classificados.length;
 
-    var definicoes = [
-        ["POPULAR_BEM_AVALIADO", "Positivo", "Títulos com popularidade e avaliação acima ou na mediana", "Há títulos no quadrante de alta popularidade e alta avaliação."],
-        ["POPULAR_AVALIACAO_BAIXA", "Alerta", "Popularidade alta com avaliação abaixo da mediana", "Estes títulos atraem interesse, mas suas avaliações ficam abaixo da mediana do recorte."],
-        ["POUCO_POPULAR_BEM_AVALIADO", "Oportunidade", "Títulos bem avaliados com popularidade abaixo da mediana", "Estes títulos têm boa avaliação e podem merecer maior destaque no catálogo."],
-        ["POUCO_POPULAR_AVALIACAO_BAIXA", "Risco", "Popularidade e avaliação abaixo da mediana", "Estes títulos aparecem abaixo das medianas nas duas dimensões analisadas."]
-    ];
-    var insights = [];
-    definicoes.forEach(function (definicao) {
-        var grupo = grupos.get(definicao[0]) || [];
-        if (!grupo.length) return;
-        var listaNomes = grupo.slice(0, 5).map(function (item) { return item.titulo; }).join(", ");
-        var adicional = grupo.length > 5 ? " e mais " + (grupo.length - 5) + " título(s)" : "";
-        insights.push(criarInsight(scopeHash, "QUADRANTE_" + definicao[0], definicao[1], definicao[2],
-            definicao[3] + " No recorte: " + listaNomes + adicional + ".",
-            { quantidade: grupo.length, titulos: grupo.map(function (item) { return item.idTitulo; }), limites: limites, filtros: filtros },
-            grupo.map(function (item) { return item.idTitulo; })));
+    if (quantidadeValida >= minimoGrupo) {
+        grupos.forEach(function (grupo, codigo) {
+            var proporcao = grupo.length / quantidadeValida;
+            if (grupo.length < minimoGrupo || proporcao < limiteConcentracao) return;
+            var definicao = definicoes[codigo];
+            var nomes = grupo.slice().sort(function (a, b) { return b.popularidade - a.popularidade; }).slice(0, 2).map(function (item) { return item.titulo; });
+            candidatos.push({
+                score: proporcao,
+                insight: criarInsight(scopeHash, "CONCENTRACAO_" + codigo, definicao.categoria,
+                    "Concentração: " + QUADRANTES[codigo].toLowerCase(),
+                    grupo.length + " de " + quantidadeValida + " títulos válidos (" + (proporcao * 100).toFixed(0) + "%) " + definicao.observacao + ". " + definicao.atencao,
+                    { quantidade: grupo.length, totalValido: quantidadeValida, proporcao: proporcao,
+                        medianaPopularidade: limites.popularidade, medianaAvaliacao: limites.avaliacao,
+                        exemplos: nomes, filtros: filtros },
+                    ["quadrante:" + codigo].concat(grupo.map(function (item) { return item.idTitulo; })))
+            });
+        });
+    }
+
+    var generosValidos = porGenero.filter(function (genero) {
+        return genero.titulosAvaliados >= minimoGrupo && genero.mediaAvaliacao !== null;
     });
-
-    var generosValidos = porGenero.filter(function (genero) { return genero.titulosAvaliados > 0 && genero.mediaAvaliacao !== null; });
     var medianaGenero = mediana(generosValidos.map(function (genero) { return genero.mediaAvaliacao; }));
-    var medianaPresenca = mediana(porGenero.map(function (genero) { return genero.quantidadeTitulos; }));
-    var generosBemAvaliados = generosValidos.filter(function (genero) {
-        return genero.titulosAvaliados >= 2 && genero.mediaAvaliacao > medianaGenero && genero.quantidadeTitulos >= medianaPresenca;
-    });
-    if (generosBemAvaliados.length) {
-        var nomesBemAvaliados = generosBemAvaliados.map(function (g) { return g.genero + " (" + g.mediaAvaliacao.toFixed(2) + ")"; }).join(", ");
-        insights.push(criarInsight(scopeHash, "GENEROS_BEM_AVALIADOS_COM_PRESENCA", "Positivo",
-            "Gêneros com avaliação acima da mediana", nomesBemAvaliados + " apresentam média superior a " + medianaGenero.toFixed(2) +
-            " e presença no catálogo igual ou acima da mediana de " + medianaPresenca + " título(s).",
-            { generos: generosBemAvaliados.map(function (g) { return { idGenero: g.idGenero, nome: g.genero, media: g.mediaAvaliacao, titulos: g.quantidadeTitulos }; }),
-                medianaAvaliacaoGeneros: medianaGenero, medianaPresencaGeneros: medianaPresenca, filtros: filtros },
-            generosBemAvaliados.map(function (g) { return "genero:" + g.idGenero; })));
+    var medianaPresenca = mediana(generosValidos.map(function (genero) { return genero.quantidadeTitulos; }));
+    if (medianaGenero !== null && medianaPresenca !== null && generosValidos.length >= 2) {
+        generosValidos.forEach(function (genero) {
+            var diferenca = genero.mediaAvaliacao - medianaGenero;
+            var abaixoPresenca = genero.quantidadeTitulos < medianaPresenca;
+            if (Math.abs(diferenca) < 0.5 || (diferenca <= 0 && !abaixoPresenca)) return;
+            var oportunidade = diferenca > 0 && abaixoPresenca;
+            var categoria = oportunidade ? "Oportunidade" : diferenca > 0 ? "Positivo" : "Alerta";
+            var descricao = genero.genero + " registra média " + genero.mediaAvaliacao.toFixed(2) + " em " + genero.titulosAvaliados +
+                " título(s), " + Math.abs(diferenca).toFixed(2) + " ponto(s) " + (diferenca > 0 ? "acima" : "abaixo") +
+                " da mediana dos gêneros (" + medianaGenero.toFixed(2) + ").";
+            if (oportunidade) descricao += " Sua presença no catálogo (" + genero.quantidadeTitulos + " título(s)) também fica abaixo da mediana de " + medianaPresenca + ".";
+            else if (diferenca < 0) descricao += " A diferença é relevante para acompanhar o desempenho deste gênero.";
+            candidatos.push({
+                score: Math.abs(diferenca) / 10 + (oportunidade ? 0.1 : 0),
+                insight: criarInsight(scopeHash, oportunidade ? "GENERO_AVALIADO_SUBREPRESENTADO" : "DESEMPENHO_GENERO",
+                    categoria, oportunidade ? "Boa avaliação com baixa presença: " + genero.genero : "Avaliação de " + genero.genero + " fora do padrão central",
+                    descricao,
+                    { genero: genero.genero, mediaAvaliacao: genero.mediaAvaliacao, titulosAvaliados: genero.titulosAvaliados,
+                        quantidadeTitulos: genero.quantidadeTitulos, medianaAvaliacaoGeneros: medianaGenero,
+                        medianaPresencaGeneros: medianaPresenca, filtros: filtros },
+                    ["genero:" + genero.idGenero])
+            });
+        });
     }
 
-    var generosOportunidade = generosValidos.filter(function (genero) {
-        return genero.titulosAvaliados >= 2 && genero.mediaAvaliacao >= medianaGenero && genero.quantidadeTitulos < medianaPresenca;
-    });
-    if (generosOportunidade.length) {
-        var nomesOportunidade = generosOportunidade.map(function (g) { return g.genero + " (média " + g.mediaAvaliacao.toFixed(2) + ", " + g.quantidadeTitulos + " título(s))"; }).join(", ");
-        insights.push(criarInsight(scopeHash, "GENEROS_BEM_AVALIADOS_SUBREPRESENTADOS", "Oportunidade",
-            "Gêneros bem avaliados com menor presença", nomesOportunidade + " têm média igual ou acima de " + medianaGenero.toFixed(2) +
-            ", mas aparecem em menos títulos que a mediana de presença (" + medianaPresenca + ").",
-            { generos: generosOportunidade.map(function (g) { return { idGenero: g.idGenero, nome: g.genero, media: g.mediaAvaliacao, titulos: g.quantidadeTitulos }; }),
-                medianaAvaliacaoGeneros: medianaGenero, medianaPresencaGeneros: medianaPresenca, filtros: filtros },
-            generosOportunidade.map(function (g) { return "genero:" + g.idGenero; })));
-    }
-    return insights;
+    return candidatos.sort(function (a, b) { return b.score - a.score; }).slice(0, maxInsights).map(function (item) { return item.insight; });
 }
 
 function analisar(rows, filtros) {

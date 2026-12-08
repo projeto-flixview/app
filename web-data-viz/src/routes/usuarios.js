@@ -32,8 +32,9 @@ router.patch("/me", usuarioController.atualizarPerfil);
 router.post("/me/senha", usuarioController.alterarSenha);
 router.delete("/me", usuarioController.excluirConta);
 router.post("/me/email", usuarioController.solicitarAlteracaoEmail);
+router.post("/me/email/reenviar-link", usuarioController.reenviarLinkAlteracaoEmail);
 router.get("/me/email", usuarioController.obterAlteracaoEmail);
-router.post("/me/email/autorizar", usuarioController.autorizarAlteracaoEmail);
+router.post("/email/autorizar", usuarioController.autorizarAlteracaoEmail);
 router.post("/me/email/reenviar-codigo", usuarioController.reenviarCodigoAlteracaoEmail);
 router.post("/me/email/confirmar", usuarioController.confirmarAlteracaoEmail);
 

@@ -1,7 +1,7 @@
 var database = require("../database/config");
 var crypto = require("crypto");
 
-async function iniciar(idUsuario, emailNovo, hashToken, expiracao) {
+async function iniciar(idUsuario, emailNovo, hashToken) {
     var conexao = await database.obterConexao();
     try {
         await conexao.beginTransaction();
@@ -15,11 +15,37 @@ async function iniciar(idUsuario, emailNovo, hashToken, expiracao) {
         if (recentes[0].length) { await conexao.rollback(); return { tipo: "limite" }; }
         await conexao.execute("UPDATE emailAlteracao SET utilizado = 1 WHERE fkUsuario = ? AND utilizado = 0;", [idUsuario]);
         var insercao = await conexao.execute(
-            "INSERT INTO emailAlteracao (fkUsuario, emailAtual, emailNovo, tokenAutorizacaoHash, dataExpiracao) VALUES (?, ?, ?, ?, ?);",
-            [idUsuario, usuario.email, emailNovo, hashToken, expiracao]
+            "INSERT INTO emailAlteracao (fkUsuario, emailAtual, emailNovo, tokenAutorizacaoHash, dataExpiracao) VALUES (?, ?, ?, ?, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 30 MINUTE));",
+            [idUsuario, usuario.email, emailNovo, hashToken]
         );
         await conexao.commit();
         return { tipo: "criado", idAlteracao: insercao[0].insertId, usuario: usuario };
+    } catch (erro) {
+        await conexao.rollback();
+        throw erro;
+    } finally { conexao.release(); }
+}
+
+async function reenviarAutorizacao(idUsuario, hashToken) {
+    var conexao = await database.obterConexao();
+    try {
+        await conexao.beginTransaction();
+        var encontrados = await conexao.execute(
+            "SELECT e.idAlteracao, e.fkUsuario, e.emailAtual, e.emailNovo, u.nome, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(e.dataCriacao, INTERVAL 60 SECOND)) / 1000000)) AS segundosRestantes FROM emailAlteracao e JOIN usuario u ON u.idUsuario = e.fkUsuario WHERE e.fkUsuario = ? AND e.utilizado = 0 AND e.autorizado = 0 AND e.dataExpiracao > CURRENT_TIMESTAMP ORDER BY e.idAlteracao DESC LIMIT 1 FOR UPDATE;",
+            [idUsuario]
+        );
+        if (!encontrados[0].length) { await conexao.rollback(); return { tipo: "ausente" }; }
+        var solicitacao = encontrados[0][0];
+        if (Number(solicitacao.segundosRestantes) > 0) {
+            await conexao.rollback();
+            return { tipo: "limite", segundosRestantes: Number(solicitacao.segundosRestantes) };
+        }
+        await conexao.execute(
+            "UPDATE emailAlteracao SET tokenAutorizacaoHash = ?, dataExpiracao = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 30 MINUTE), dataCriacao = CURRENT_TIMESTAMP WHERE idAlteracao = ? AND utilizado = 0 AND autorizado = 0;",
+            [hashToken, solicitacao.idAlteracao]
+        );
+        await conexao.commit();
+        return { tipo: "reenviado", solicitacao: solicitacao };
     } catch (erro) {
         await conexao.rollback();
         throw erro;
@@ -47,7 +73,7 @@ async function autorizar(hashToken, hashCodigo) {
 
 async function pendente(idUsuario) {
     var resultado = await database.executar(
-        "SELECT idAlteracao, emailNovo, autorizado, dataExpiracao FROM emailAlteracao WHERE fkUsuario = ? AND utilizado = 0 AND dataExpiracao > CURRENT_TIMESTAMP ORDER BY idAlteracao DESC LIMIT 1;",
+        "SELECT idAlteracao, emailNovo, autorizado, dataExpiracao, dataCriacao, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(dataCriacao, INTERVAL 60 SECOND)) / 1000000)) AS segundosRestantes FROM emailAlteracao WHERE fkUsuario = ? AND utilizado = 0 AND dataExpiracao > CURRENT_TIMESTAMP ORDER BY idAlteracao DESC LIMIT 1;",
         [idUsuario]
     );
     return resultado[0] || null;
@@ -85,24 +111,28 @@ async function confirmar(idUsuario, hashCodigo) {
     } finally { conexao.release(); }
 }
 
-async function reenviarCodigo(idUsuario, hashCodigo, expiracao) {
+async function reenviarCodigo(idUsuario, hashCodigo) {
     var conexao = await database.obterConexao();
     try {
         await conexao.beginTransaction();
         var encontrados = await conexao.execute(
-            "SELECT idAlteracao, fkUsuario, emailNovo, tentativas FROM emailAlteracao WHERE fkUsuario = ? AND utilizado = 0 AND autorizado = 1 AND dataExpiracao > CURRENT_TIMESTAMP ORDER BY idAlteracao DESC LIMIT 1 FOR UPDATE;",
+            "SELECT idAlteracao, fkUsuario, emailNovo, tentativas, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(dataCriacao, INTERVAL 60 SECOND)) / 1000000)) AS segundosRestantes FROM emailAlteracao WHERE fkUsuario = ? AND utilizado = 0 AND autorizado = 1 AND dataExpiracao > CURRENT_TIMESTAMP ORDER BY idAlteracao DESC LIMIT 1 FOR UPDATE;",
             [idUsuario]
         );
         if (!encontrados[0].length) { await conexao.rollback(); return { tipo: "ausente" }; }
         var solicitacao = encontrados[0][0];
+        if (Number(solicitacao.segundosRestantes) > 0) {
+            await conexao.rollback();
+            return { tipo: "cooldown", segundosRestantes: Number(solicitacao.segundosRestantes) };
+        }
         if (solicitacao.tentativas >= 5) {
             await conexao.execute("UPDATE emailAlteracao SET utilizado = 1 WHERE idAlteracao = ?;", [solicitacao.idAlteracao]);
             await conexao.commit();
             return { tipo: "limite" };
         }
         await conexao.execute(
-            "UPDATE emailAlteracao SET codigoConfirmacaoHash = ?, dataExpiracao = ? WHERE idAlteracao = ?;",
-            [hashCodigo, expiracao, solicitacao.idAlteracao]
+            "UPDATE emailAlteracao SET codigoConfirmacaoHash = ?, dataExpiracao = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 30 MINUTE), dataCriacao = CURRENT_TIMESTAMP WHERE idAlteracao = ?;",
+            [hashCodigo, solicitacao.idAlteracao]
         );
         await conexao.commit();
         return { tipo: "atualizado", solicitacao: solicitacao };
@@ -112,4 +142,4 @@ async function reenviarCodigo(idUsuario, hashCodigo, expiracao) {
     } finally { conexao.release(); }
 }
 
-module.exports = { iniciar: iniciar, autorizar: autorizar, pendente: pendente, confirmar: confirmar, reenviarCodigo: reenviarCodigo };
+module.exports = { iniciar: iniciar, reenviarAutorizacao: reenviarAutorizacao, autorizar: autorizar, pendente: pendente, confirmar: confirmar, reenviarCodigo: reenviarCodigo };

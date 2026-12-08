@@ -13,6 +13,15 @@ function linhasCatalogo() {
     ];
 }
 
+function linhasComAchados() {
+    return Array.from({ length: 10 }, function (_, indice) {
+        var destaque = indice < 6;
+        return { idTitulo: indice + 1, title: "Título " + (indice + 1), release_date: "2022-01-01",
+            popularity: destaque ? 100 : 1, vote_average: destaque ? 9 : 3, vote_count: 20,
+            generos: destaque ? "1:Drama" : "2:Comédia" };
+    });
+}
+
 test("calcula os indicadores ignorando valores incompletos de modo consistente", function () {
     var resultado = analytics.analisar(linhasCatalogo(), {});
     assert.equal(resultado.indicadores.quantidadeTitulos, 5);
@@ -33,12 +42,29 @@ test("usa os mesmos quadrantes na tabela e no conjunto de pontos", function () {
     assert.equal(resultado.titulosAtencao.find(function (item) { return item.idTitulo === 4; }).codigoQuadrante, "DADOS_INSUFICIENTES");
 });
 
-test("gera insights somente para condições encontradas e não preenche categoria vazia", function () {
+test("gera achados apenas quando concentração ou diferença de gênero tem evidência", function () {
     var resultado = analytics.analisar(linhasCatalogo(), {});
-    assert.equal(resultado.insights.some(function (item) { return item.categoria === "Risco"; }), false);
-    assert.equal(resultado.insights.some(function (item) { return item.tipo === "GENEROS_BEM_AVALIADOS_COM_PRESENCA"; }), true);
-    var novoRecorte = analytics.analisar(linhasCatalogo(), { generoId: 1 });
-    assert.notEqual(resultado.insights[0].fingerprint, novoRecorte.insights[0].fingerprint);
+    assert.equal(resultado.insights.length, 0);
+
+    var achados = analytics.analisar(linhasComAchados(), {});
+    assert.ok(achados.insights.length > 0);
+    assert.ok(achados.insights.length <= 4);
+    assert.equal(achados.insights.some(function (item) { return item.tipo.indexOf("CONCENTRACAO_") === 0; }), true);
+    assert.equal(achados.insights.some(function (item) { return item.tipo === "DESEMPENHO_GENERO"; }), true);
+    assert.ok(achados.insights.every(function (item) { return !item.metricas.titulos; }));
+
+    var novoRecorte = analytics.analisar(linhasComAchados(), { generoId: 1 });
+    assert.notEqual(achados.insights[0].fingerprint, novoRecorte.insights[0].fingerprint);
+    assert.deepEqual(novoRecorte.insights[0].metricas.filtros, { generoId: 1 });
+});
+
+test("não transforma qualquer grupo em descoberta nem repete insight por título", function () {
+    var resultado = analytics.analisar(linhasCatalogo(), {});
+    assert.equal(resultado.insights.length, 0);
+    var muitos = analytics.analisar(linhasComAchados(), {});
+    var chaves = muitos.insights.map(function (item) { return item.tipo + ":" + item.titulo; });
+    assert.equal(new Set(chaves).size, chaves.length);
+    assert.ok(muitos.insights.every(function (item) { return item.descricao.length < 350; }));
 });
 
 test("não classifica catálogo sem votos e permite análise vazia sem insights artificiais", function () {

@@ -167,6 +167,25 @@ async function solicitarAlteracaoEmail(req, res) {
     }
 }
 
+async function reenviarLinkAlteracaoEmail(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        var usuarios = await usuarioModel.obterPerfil(idUsuario);
+        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
+        if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
+        return res.status(200).json(await emailAlteracaoService.reenviarLink(idUsuario));
+    } catch (erro) {
+        if (erro.status) {
+            var corpo = { erro: erro.message };
+            if (erro.segundosRestantes) corpo.segundosRestantes = erro.segundosRestantes;
+            return res.status(erro.status).json(corpo);
+        }
+        console.error("Falha ao reenviar link de alteração de e-mail:", erro);
+        return res.status(500).json({ erro: "Não foi possível reenviar o link de autorização." });
+    }
+}
+
 async function autorizarAlteracaoEmail(req, res) {
     try {
         var mensagem = await emailAlteracaoService.autorizar(req.body && req.body.token);
@@ -246,8 +265,22 @@ function cadastrar(req, res) {
         return res.status(400).json({ erro: "Informe um email válido." });
     }
 
-    senhaService.gerarHash(senha).then(function (senhaHash) {
-        return usuarioModel.cadastrar(nome, email, senhaHash);
+    var codigo = typeof dados.codigoServer === "string" ? dados.codigoServer.trim() : "";
+    var idCargo = codigo || "USER0001";
+
+    if (!/^[A-Z0-9]{8}$/.test(idCargo)) {
+        return res.status(400).json({ erro: "Informe um código de cargo válido." });
+    }
+
+    usuarioModel.obterCargo(idCargo).then(function (cargos) {
+        if (!cargos.length) {
+            var erroCargo = new Error("Código de cargo inexistente.");
+            erroCargo.status = 400;
+            throw erroCargo;
+        }
+        return senhaService.gerarHash(senha);
+    }).then(function (senhaHash) {
+        return usuarioModel.cadastrar(nome, email, senhaHash, idCargo);
     })
         .then(function (resultado) {
             res.status(201).json({
@@ -256,6 +289,9 @@ function cadastrar(req, res) {
             });
         })
         .catch(function (erro) {
+            if (erro.status === 400) {
+                return res.status(400).json({ erro: erro.message });
+            }
             console.error("Houve um erro ao realizar o cadastro:", erro);
             res.status(500).json({ erro: "Não foi possível salvar o cadastro no banco de dados." });
         });
@@ -345,6 +381,7 @@ module.exports = {
     alterarSenha,
     excluirConta,
     solicitarAlteracaoEmail,
+    reenviarLinkAlteracaoEmail,
     autorizarAlteracaoEmail,
     obterAlteracaoEmail,
     reenviarCodigoAlteracaoEmail,

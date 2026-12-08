@@ -45,9 +45,9 @@
 
             <section class="dashboard-analise-grid">
                 <article class="analise-bloco">
-                    <header class="analise-heading"><h2>Popularidade × avaliação</h2><p>Medianas calculadas no recorte atual; títulos sem dados suficientes não são classificados.</p></header>
+                    <header class="analise-heading"><h2>Classificação por popularidade e avaliação</h2><p>Quantidade de títulos em cada classificação no recorte atual; as medianas definem os limites.</p></header>
                     <p id="limitesQuadrantes" class="metricas-contexto">Aguardando dados…</p>
-                    <div class="dashboard-chart-wrap"><canvas id="graficoDispersao" role="img" aria-label="Gráfico de dispersão de popularidade e avaliação por título"></canvas></div>
+                    <div class="dashboard-chart-wrap"><canvas id="graficoDispersao" role="img" aria-label="Gráfico de colunas com quantidade de títulos por classificação de popularidade e avaliação"></canvas></div>
                     <p id="semPontos" class="estado-vazio" hidden>Não há títulos com os dados necessários para compor os quadrantes neste recorte.</p>
                 </article>
                 <article class="analise-bloco">
@@ -71,7 +71,8 @@
 
         <section class="dashboard-container dashboard-view" data-dashboard-view="insights" aria-labelledby="insightsTitle" hidden>
             <h1 id="insightsTitle">Insights</h1>
-            <p class="page-description">Análises identificadas nos dados do catálogo para os filtros selecionados. Categorias sem evidências não geram cartões.</p>
+            <p class="page-description">Achados priorizados a partir das métricas reais do catálogo no recorte selecionado. Só aparecem quando há evidência suficiente.</p>
+            <p id="insightsContexto" class="insights-contexto" aria-live="polite"></p>
             <div id="insightsAtuais" class="insights-grid" aria-live="polite"><p class="estado-vazio">Carregando insights…</p></div>
 
             <section class="historico-insights" aria-labelledby="historicoTitle">
@@ -142,9 +143,9 @@
         <section class="dashboard-container dashboard-view" data-dashboard-view="desempenho" aria-labelledby="desempenhoTitle" hidden>
             <h1 id="desempenhoTitle">Desempenho do catálogo</h1>
             <article class="analise-bloco">
-                <header class="analise-heading"><h2>Distribuição de popularidade e avaliação</h2><p>Os pontos e limites refletem os filtros aplicados na área superior.</p></header>
+                <header class="analise-heading"><h2>Classificação por popularidade e avaliação</h2><p>A quantidade de títulos por classificação reflete os filtros aplicados na área superior.</p></header>
                 <p id="limitesQuadrantesDesempenho" class="metricas-contexto">Aguardando dados…</p>
-                <div class="dashboard-chart-wrap chart-desempenho"><canvas id="graficoDesempenho" role="img" aria-label="Distribuição de popularidade e avaliação"></canvas></div>
+                <div class="dashboard-chart-wrap chart-desempenho"><canvas id="graficoDesempenho" role="img" aria-label="Gráfico de colunas com quantidade de títulos por classificação de popularidade e avaliação"></canvas></div>
                 <p id="semPontosDesempenho" class="estado-vazio" hidden>Sem dados suficientes para calcular os quadrantes neste recorte.</p>
             </article>
         </section>

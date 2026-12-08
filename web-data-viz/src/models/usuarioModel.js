@@ -9,13 +9,18 @@ function autenticar(email, senha) {
     return database.executar(instrucaoSql, [email]);
 }
 
-function cadastrar(nome, email, senha) {
+function obterCargo(idCargo) {
+    var instrucaoSql = "SELECT idCargo FROM cargo WHERE idCargo = ?;";
+    return database.executar(instrucaoSql, [idCargo]);
+}
+
+function cadastrar(nome, email, senha, idCargo) {
     var instrucaoSql = `
         INSERT INTO usuario (nome, email, senha, idCargo)
-        VALUES (?, ?, ?, 'USER0001');
+        VALUES (?, ?, ?, ?);
     `;
     
-    return database.executar(instrucaoSql, [nome, email, senha]);
+    return database.executar(instrucaoSql, [nome, email, senha, idCargo]);
 }
 
 function verificarPermissao(idUsuario) {
@@ -67,6 +72,7 @@ async function excluirConta(idUsuario) {
 
 module.exports = {
     autenticar,
+    obterCargo,
     cadastrar,
     verificarPermissao,
     atualizarSenha,

@@ -80,61 +80,47 @@
             : "Medianas do recorte — popularidade: " + numero(limites.popularidade) + " · avaliação: " + numero(limites.avaliacao, 2) + ". Títulos na análise: " + (dadosAtuais.quadrantes.quantidadeTitulosValidos || 0) + ".";
     }
 
-    function formatarTitulo(titulo, categoria) {
-        return {
-            x: titulo.x,
-            y: titulo.y,
-            titulo: titulo.titulo,
-            categoria: categoria,
-            generos: (titulo.generos || []).join(", ") || "Sem gênero cadastrado"
-        };
-    }
-
-    function pluginMedianas(limites) {
-        return {
-            id: "linhasMedianas",
-            afterDraw: function (chart) {
-                if (limites.popularidade === null || limites.avaliacao === null) return;
-                var x = chart.scales.x.getPixelForValue(limites.popularidade);
-                var y = chart.scales.y.getPixelForValue(limites.avaliacao);
-                var area = chart.chartArea;
-                var ctx = chart.ctx;
-                ctx.save();
-                ctx.strokeStyle = "rgba(255,255,255,.65)";
-                ctx.lineWidth = 1;
-                ctx.setLineDash([5, 5]);
-                ctx.beginPath(); ctx.moveTo(x, area.top); ctx.lineTo(x, area.bottom); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(area.left, y); ctx.lineTo(area.right, y); ctx.stroke();
-                ctx.restore();
-            }
-        };
-    }
-
     function criarGraficoDispersao(canvasId, dados, limites) {
         var canvas = document.getElementById(canvasId);
         if (!canvas || typeof Chart === "undefined") return null;
-        var agrupados = {};
-        Object.keys(coresQuadrantes).forEach(function (codigo) { agrupados[codigo] = []; });
-        dados.quadrantes.pontos.forEach(function (ponto) {
-            agrupados[ponto.codigoQuadrante].push(formatarTitulo(ponto, ponto.categoriaEstrategica));
+        var codigos = Object.keys(coresQuadrantes);
+        var grupos = codigos.map(function (codigo) {
+            return { codigo: codigo, nome: nomeQuadrante(codigo), titulos: dados.quadrantes.pontos.filter(function (ponto) { return ponto.codigoQuadrante === codigo; }) };
         });
-        var datasets = Object.keys(coresQuadrantes).map(function (codigo) {
-            return { label: dados.quadrantes.pontos.find(function (p) { return p.codigoQuadrante === codigo; })?.categoriaEstrategica || nomeQuadrante(codigo),
-                data: agrupados[codigo], backgroundColor: coresQuadrantes[codigo], pointRadius: 5, pointHoverRadius: 7 };
+        var rotulos = grupos.map(function (grupo) {
+            return grupo.nome.replace(" e ", "\ne ");
         });
         return new Chart(canvas, {
-            type: "scatter", data: { datasets: datasets },
+            type: "bar",
+            data: { labels: rotulos, datasets: [{
+                label: "Títulos",
+                data: grupos.map(function (grupo) { return grupo.titulos.length; }),
+                backgroundColor: grupos.map(function (grupo) { return coresQuadrantes[grupo.codigo]; }),
+                borderRadius: 5,
+                limites: limites,
+                titulosPorGrupo: grupos.map(function (grupo) { return grupo.titulos; })
+            }] },
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: "bottom", labels: { color: "#ddd", usePointStyle: true, padding: 14 } },
-                    tooltip: { callbacks: { label: function (context) { var point = context.raw; return point.titulo + " · popularidade " + numero(point.x) + " · avaliação " + numero(point.y, 1) + " · " + point.generos; } } }
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: function (context) {
+                        var grupo = context.dataset.titulosPorGrupo[context.dataIndex] || [];
+                        return ["Títulos: " + numero(grupo.length, 0),
+                            "Mediana de popularidade: " + numero(limites.popularidade),
+                            "Mediana de avaliação: " + numero(limites.avaliacao, 2)];
+                    }, afterLabel: function (context) {
+                        var grupo = context.dataset.titulosPorGrupo[context.dataIndex] || [];
+                        return grupo.slice(0, 8).map(function (titulo) {
+                            return titulo.titulo + " · popularidade " + numero(titulo.x) + " · avaliação " + numero(titulo.y, 1);
+                        }).concat(grupo.length > 8 ? ["e mais " + (grupo.length - 8) + " título(s)"] : []);
+                    } } }
                 },
                 scales: {
-                    x: { type: "linear", beginAtZero: true, title: { display: true, text: "Popularidade", color: "#ddd" }, ticks: { color: "#bbb" }, grid: { color: "rgba(255,255,255,.1)" } },
-                    y: { min: 0, max: 10, title: { display: true, text: "Avaliação média", color: "#ddd" }, ticks: { color: "#bbb" }, grid: { color: "rgba(255,255,255,.1)" } }
+                    x: { title: { display: true, text: "Classificação", color: "#ddd" }, ticks: { color: "#ddd", maxRotation: 0, minRotation: 0, autoSkip: false }, grid: { display: false } },
+                    y: { beginAtZero: true, title: { display: true, text: "Quantidade de títulos", color: "#ddd" }, ticks: { color: "#bbb", precision: 0 }, grid: { color: "rgba(255,255,255,.1)" } }
                 }
-            }, plugins: [pluginMedianas(limites)]
+            }
         });
     }
 
@@ -199,16 +185,24 @@
 
     function renderizarInsights(insights, filtrosAplicados) {
         var alvo = document.getElementById("insightsAtuais");
+        var contexto = document.getElementById("insightsContexto");
+        contexto.textContent = "Recorte analisado: " + formatarFiltros(filtrosAplicados);
         if (!insights.length) {
-            alvo.innerHTML = '<p class="estado-vazio">A análise não encontrou evidências suficientes para gerar insights neste recorte.</p>';
+            alvo.innerHTML = '<p class="estado-vazio">Não há achados que atinjam os critérios de volume e diferença neste recorte. Com poucos títulos avaliados, as medianas e comparações podem não ser representativas.</p>';
             return;
         }
         var classe = { Positivo: "positivo", Alerta: "alerta", Oportunidade: "oportunidade", Risco: "risco" };
         alvo.innerHTML = insights.map(function (insight) {
-            var ids = insight.metricas && insight.metricas.titulos;
-            var generos = insight.metricas && insight.metricas.generos;
-            var evidencia = ids ? ids.length + " título(s) envolvidos" : generos ? generos.length + " gênero(s) analisados" : textoSeguro(insight.metricas && insight.metricas.genero || "Métricas de gênero");
-            return '<article class="insight-card ' + classe[insight.categoria] + '"><span class="insight-categoria">' + textoSeguro(insight.categoria) + '</span><h2>' + textoSeguro(insight.titulo) + '</h2><p>' + textoSeguro(insight.descricao) + '</p><p class="insight-metricas">Evidência: ' + evidencia + '. Recorte: ' + textoSeguro(formatarFiltros(filtrosAplicados)) + '</p></article>';
+            var metricas = insight.metricas || {};
+            var evidencia;
+            if (metricas.proporcao !== undefined) {
+                evidencia = metricas.quantidade + " de " + metricas.totalValido + " títulos válidos (" + numero(metricas.proporcao * 100, 0) + "%) · medianas: popularidade " + numero(metricas.medianaPopularidade) + ", avaliação " + numero(metricas.medianaAvaliacao, 2);
+                if (metricas.exemplos && metricas.exemplos.length) evidencia += " · exemplos: " + metricas.exemplos.join(", ");
+            } else {
+                evidencia = metricas.titulosAvaliados + " título(s) avaliados de " + metricas.quantidadeTitulos + " no gênero · média " + numero(metricas.mediaAvaliacao, 2) + " · mediana entre gêneros " + numero(metricas.medianaAvaliacaoGeneros, 2);
+                if (metricas.medianaPresencaGeneros !== undefined) evidencia += " · mediana de presença " + numero(metricas.medianaPresencaGeneros, 0);
+            }
+            return '<article class="insight-card ' + (classe[insight.categoria] || "") + '"><span class="insight-categoria">' + textoSeguro(insight.categoria) + '</span><h2>' + textoSeguro(insight.titulo) + '</h2><p>' + textoSeguro(insight.descricao) + '</p><p class="insight-metricas"><strong>Evidência</strong> · ' + textoSeguro(evidencia) + '</p></article>';
         }).join("");
     }
 
@@ -339,8 +333,8 @@
 
     function atualizarInsights() {
         var alvo = document.getElementById("insightsAtuais");
-        alvo.innerHTML = '<p class="estado-vazio">Atualizando análise completa do catálogo…</p>';
-        requisicao("/dashboard/insights/identificar", { method: "POST", body: "{}" }).then(function (dados) {
+        alvo.innerHTML = '<p class="estado-vazio">Atualizando achados do recorte selecionado…</p>';
+        requisicao("/dashboard/insights/identificar", { method: "POST", body: JSON.stringify({ filtros: obterFiltros() }) }).then(function (dados) {
             renderizarInsights(dados.insights, dados.filtros);
             carregarHistorico();
         }).catch(function (erro) { alvo.innerHTML = '<p class="dashboard-error">' + textoSeguro(erro.message) + '</p>'; });

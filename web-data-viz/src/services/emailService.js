@@ -54,7 +54,23 @@ async function enviarRecuperacao(usuario, token) {
 
 async function enviarAutorizacaoEmail(usuario, token) {
     var transporteAtivo = obterTransporte();
-    var baseUrl = process.env.APP_BASE_URL.trim().replace(/\/$/, "");
+    var urlBase;
+    try {
+        urlBase = new URL(process.env.APP_BASE_URL.trim());
+    } catch (erro) {
+        throw new Error("APP_BASE_URL deve conter uma URL HTTP ou HTTPS válida para o link de autorização.");
+    }
+    if (urlBase.protocol !== "http:" && urlBase.protocol !== "https:") {
+        throw new Error("APP_BASE_URL deve usar HTTP ou HTTPS para o link de autorização.");
+    }
+    if (urlBase.search || urlBase.hash || urlBase.username || urlBase.password) {
+        throw new Error("APP_BASE_URL deve ser uma URL base sem parâmetros, fragmento ou credenciais.");
+    }
+    var ambienteProducao = process.env.AMBIENTE_PROCESSO === "producao" || process.env.NODE_ENV === "production";
+    if (ambienteProducao && /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i.test(urlBase.hostname)) {
+        throw new Error("APP_BASE_URL deve usar o endereço público da aplicação em produção.");
+    }
+    var baseUrl = urlBase.href.replace(/\/$/, "");
     var link = baseUrl + "/html/area-usuario.html?emailToken=" + encodeURIComponent(token);
     var nome = escaparHtml(usuario.nome || "");
     await transporteAtivo.sendMail({

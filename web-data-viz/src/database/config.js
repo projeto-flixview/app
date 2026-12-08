@@ -6,6 +6,7 @@ var mySqlConfig = {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     port: process.env.DB_PORT ? Number(process.env.DB_PORT) : undefined,
+    charset: "UTF8MB4_UNICODE_CI",
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
