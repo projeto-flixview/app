@@ -63,7 +63,7 @@ function montarPagina(item) {
     ];
 
     if (item.duration) {
-        meta.splice(1, 0, item.duration + " min");
+        meta.splice(1, 0, item.duration + " min" + " | ");
     }
 
     document.getElementById("meta").innerText = meta.join("    ");
