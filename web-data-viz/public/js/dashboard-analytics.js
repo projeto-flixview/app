@@ -496,7 +496,11 @@
         try {
             var retorno = await requisicao("/dashboard/notificacoes/preferencias", { method: "PUT", body: JSON.stringify({ eventos: eventos, categoriasInsights: categoriasInsights }) });
             erroAlvo.hidden = true; estado.textContent = retorno.mensagem;
-        } catch (falha) { erroAlvo.textContent = falha.message; erroAlvo.hidden = false; }
+            window.FlixViewFeedback.toast("Notificações salvas com sucesso", { tipo: "sucesso" });
+        } catch (falha) {
+            erroAlvo.textContent = falha.message; erroAlvo.hidden = false;
+            window.FlixViewFeedback.toast("Não foi possível salvar as notificações.", { tipo: "erro" });
+        }
     });
 
     window.addEventListener("dashboard:pagechange", function (evento) {
