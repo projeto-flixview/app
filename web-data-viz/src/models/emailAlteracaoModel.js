@@ -11,9 +11,18 @@ async function iniciar(idUsuario, emailNovo, hashToken) {
         if (usuario.email.toLowerCase() === emailNovo.toLowerCase()) { await conexao.rollback(); return { tipo: "igual" }; }
         var existentes = await conexao.execute("SELECT idUsuario FROM usuario WHERE LOWER(email) = LOWER(?) LIMIT 1;", [emailNovo]);
         if (existentes[0].length) { await conexao.rollback(); return { tipo: "duplicado" }; }
-        var recentes = await conexao.execute("SELECT idAlteracao FROM emailAlteracao WHERE fkUsuario = ? AND dataCriacao > DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 5 MINUTE) LIMIT 1;", [idUsuario]);
-        if (recentes[0].length) { await conexao.rollback(); return { tipo: "limite" }; }
-        await conexao.execute("UPDATE emailAlteracao SET utilizado = 1 WHERE fkUsuario = ? AND utilizado = 0;", [idUsuario]);
+        await conexao.execute("UPDATE emailAlteracao SET utilizado = 1, tokenAutorizacaoHash = NULL WHERE fkUsuario = ? AND utilizado = 0 AND dataExpiracao <= CURRENT_TIMESTAMP;", [idUsuario]);
+        var pendentes = await conexao.execute(
+            "SELECT idAlteracao, emailNovo, autorizado, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(dataCriacao, INTERVAL 60 SECOND)) / 1000000)) AS segundosRestantes FROM emailAlteracao WHERE fkUsuario = ? AND utilizado = 0 AND dataExpiracao > CURRENT_TIMESTAMP ORDER BY idAlteracao DESC LIMIT 1 FOR UPDATE;",
+            [idUsuario]
+        );
+        if (pendentes[0].length) {
+            var pendente = pendentes[0][0];
+            await conexao.rollback();
+            return { tipo: "pendente", usuario: usuario, solicitacao: pendente, mesmoEmail: pendente.emailNovo.toLowerCase() === emailNovo.toLowerCase() };
+        }
+        var recentes = await conexao.execute("SELECT idAlteracao, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(dataCriacao, INTERVAL 5 MINUTE)) / 1000000)) AS segundosRestantes FROM emailAlteracao WHERE fkUsuario = ? AND autorizado = 1 AND utilizado = 1 AND codigoConfirmacaoHash IS NULL AND dataCriacao > DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 5 MINUTE) LIMIT 1;", [idUsuario]);
+        if (recentes[0].length) { await conexao.rollback(); return { tipo: "limite", segundosRestantes: Number(recentes[0][0].segundosRestantes || 0) }; }
         var insercao = await conexao.execute(
             "INSERT INTO emailAlteracao (fkUsuario, emailAtual, emailNovo, tokenAutorizacaoHash, dataExpiracao) VALUES (?, ?, ?, ?, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 30 MINUTE));",
             [idUsuario, usuario.email, emailNovo, hashToken]
@@ -26,12 +35,26 @@ async function iniciar(idUsuario, emailNovo, hashToken) {
     } finally { conexao.release(); }
 }
 
+async function invalidarEnvioFalho(idUsuario, idAlteracao) {
+    return database.executar(
+        "UPDATE emailAlteracao SET utilizado = 1, tokenAutorizacaoHash = NULL, codigoConfirmacaoHash = NULL WHERE fkUsuario = ? AND idAlteracao = ? AND utilizado = 0 AND autorizado = 0;",
+        [idUsuario, idAlteracao]
+    );
+}
+
+async function restaurarAutorizacaoFalhaEnvio(idUsuario, idAlteracao, hashNovo, hashAnterior, expiracaoAnterior, criacaoAnterior) {
+    return database.executar(
+        "UPDATE emailAlteracao SET tokenAutorizacaoHash = ?, dataExpiracao = ?, dataCriacao = ? WHERE fkUsuario = ? AND idAlteracao = ? AND utilizado = 0 AND autorizado = 0 AND tokenAutorizacaoHash = ?;",
+        [hashAnterior, expiracaoAnterior, criacaoAnterior, idUsuario, idAlteracao, hashNovo]
+    );
+}
+
 async function reenviarAutorizacao(idUsuario, hashToken) {
     var conexao = await database.obterConexao();
     try {
         await conexao.beginTransaction();
         var encontrados = await conexao.execute(
-            "SELECT e.idAlteracao, e.fkUsuario, e.emailAtual, e.emailNovo, u.nome, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(e.dataCriacao, INTERVAL 60 SECOND)) / 1000000)) AS segundosRestantes FROM emailAlteracao e JOIN usuario u ON u.idUsuario = e.fkUsuario WHERE e.fkUsuario = ? AND e.utilizado = 0 AND e.autorizado = 0 AND e.dataExpiracao > CURRENT_TIMESTAMP ORDER BY e.idAlteracao DESC LIMIT 1 FOR UPDATE;",
+            "SELECT e.idAlteracao, e.fkUsuario, e.emailAtual, e.emailNovo, e.tokenAutorizacaoHash, e.dataExpiracao, e.dataCriacao, u.nome, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(e.dataCriacao, INTERVAL 60 SECOND)) / 1000000)) AS segundosRestantes FROM emailAlteracao e JOIN usuario u ON u.idUsuario = e.fkUsuario WHERE e.fkUsuario = ? AND e.utilizado = 0 AND e.autorizado = 0 AND e.dataExpiracao > CURRENT_TIMESTAMP ORDER BY e.idAlteracao DESC LIMIT 1 FOR UPDATE;",
             [idUsuario]
         );
         if (!encontrados[0].length) { await conexao.rollback(); return { tipo: "ausente" }; }
@@ -101,7 +124,7 @@ async function confirmar(idUsuario, hashCodigo) {
         if (!valido) { await conexao.commit(); return { tipo: "codigo-invalido" }; }
         var atualizar = await conexao.execute("UPDATE usuario SET email = ? WHERE idUsuario = ? AND email = ?;", [solicitacao.emailNovo, idUsuario, solicitacao.emailAtual]);
         if (!atualizar[0].affectedRows) { await conexao.rollback(); return { tipo: "conflito" }; }
-        await conexao.execute("UPDATE emailAlteracao SET utilizado = 1, codigoConfirmacaoHash = NULL WHERE idAlteracao = ?;", [solicitacao.idAlteracao]);
+        await conexao.execute("UPDATE emailAlteracao SET utilizado = 1, codigoConfirmacaoHash = NULL, dataCriacao = CURRENT_TIMESTAMP WHERE idAlteracao = ?;", [solicitacao.idAlteracao]);
         await conexao.commit();
         return { tipo: "concluido", email: solicitacao.emailNovo };
     } catch (erro) {
@@ -142,4 +165,4 @@ async function reenviarCodigo(idUsuario, hashCodigo) {
     } finally { conexao.release(); }
 }
 
-module.exports = { iniciar: iniciar, reenviarAutorizacao: reenviarAutorizacao, autorizar: autorizar, pendente: pendente, confirmar: confirmar, reenviarCodigo: reenviarCodigo };
+module.exports = { iniciar: iniciar, invalidarEnvioFalho: invalidarEnvioFalho, restaurarAutorizacaoFalhaEnvio: restaurarAutorizacaoFalhaEnvio, reenviarAutorizacao: reenviarAutorizacao, autorizar: autorizar, pendente: pendente, confirmar: confirmar, reenviarCodigo: reenviarCodigo };

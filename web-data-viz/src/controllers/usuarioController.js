@@ -159,10 +159,15 @@ async function solicitarAlteracaoEmail(req, res) {
         var usuarios = await usuarioModel.obterPerfil(idUsuario);
         if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
         if (!cargoPermitido(usuarios[0])) return res.status(403).json({ erro: "Acesso restrito à Área do Usuário." });
-        var mensagem = await emailAlteracaoService.solicitar(idUsuario, req.body && req.body.novoEmail);
-        return res.status(202).json({ mensagem: mensagem });
+        var resultado = await emailAlteracaoService.solicitar(idUsuario, req.body && req.body.novoEmail);
+        return res.status(202).json(typeof resultado === "string" ? { mensagem: resultado } : resultado);
     } catch (erro) {
-        if (erro.status) return res.status(erro.status).json({ erro: erro.message });
+        if (erro.status) {
+            var corpo = { erro: erro.message };
+            if (erro.solicitacaoPendente) corpo.solicitacaoPendente = true;
+            if (erro.segundosRestantes) corpo.segundosRestantes = erro.segundosRestantes;
+            return res.status(erro.status).json(corpo);
+        }
         console.error("Falha ao iniciar alteração de e-mail:", erro);
         return res.status(500).json({ erro: "Não foi possível iniciar a alteração de e-mail." });
     }

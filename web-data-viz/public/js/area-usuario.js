@@ -120,7 +120,13 @@
                 cancelarEdicao();
                 mostrarFeedbackEmail("Dados atualizados.", "sucesso");
             })
-            .catch(function (erro) { mostrarFeedbackEmail(erro.message, "erro"); });
+            .catch(function (erro) {
+                mostrarFeedbackEmail(erro.message, "erro");
+                window.FlixViewFeedback.toast(erro.message, { tipo: "erro" });
+                if (erro.dados && erro.dados.solicitacaoPendente) {
+                    return carregarSolicitacaoEmail().then(function () { mostrarFeedbackEmail(erro.message, "erro"); });
+                }
+            });
     });
 
     var linkReenviarCodigo = document.getElementById("link-reenviar-codigo-email");
