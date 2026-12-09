@@ -185,6 +185,18 @@ CREATE TABLE IF NOT EXISTS emailAlteracao (
     )
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS confirmacaoSenha (
+    idConfirmacao INT PRIMARY KEY AUTO_INCREMENT,
+    fkUsuario INT NOT NULL UNIQUE,
+    codigoHash CHAR(64) NOT NULL,
+    tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    dataCriacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    dataExpiracao TIMESTAMP NOT NULL,
+    proximoReenvio TIMESTAMP NOT NULL,
+    CONSTRAINT fk_confirmacao_senha_usuario FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario),
+    INDEX idx_confirmacao_senha_expiracao (dataExpiracao)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS dashboard_notification_preferences (
     idUsuario INT NOT NULL,
     processamento_concluido BOOLEAN NOT NULL DEFAULT FALSE,
