@@ -80,30 +80,6 @@
             : "Medianas do recorte — popularidade: " + numero(limites.popularidade) + " · avaliação: " + numero(limites.avaliacao, 2) + ". Títulos na análise: " + (dadosAtuais.quadrantes.quantidadeTitulosValidos || 0) + ".";
     }
 
-    function renderizarContextoQuadrantes(limites) {
-        var contexto = document.getElementById("limitesQuadrantes");
-        contexto.replaceChildren();
-        if (limites.popularidade === null || limites.avaliacao === null) {
-            contexto.textContent = formatarContexto(limites);
-            return;
-        }
-
-        var titulo = document.createElement("span");
-        titulo.className = "contexto-quadrantes-titulo";
-        titulo.textContent = "Medianas do recorte";
-        contexto.appendChild(titulo);
-
-        [
-            { classe: "popularidade", texto: "Popularidade: " + numero(limites.popularidade) },
-            { classe: "avaliacao", texto: "Avaliação: " + numero(limites.avaliacao, 2) },
-            { classe: "quantidade", texto: "Títulos na análise: " + (dadosAtuais.quadrantes.quantidadeTitulosValidos || 0) }
-        ].forEach(function (item) {
-            var indicador = document.createElement("span");
-            indicador.className = "contexto-quadrantes-item contexto-quadrantes-" + item.classe;
-            indicador.textContent = item.texto;
-            contexto.appendChild(indicador);
-        });
-    }
 
     function criarGraficoDispersao(canvasId, dados, limites) {
         var canvas = document.getElementById(canvasId);
@@ -112,9 +88,21 @@
         var grupos = codigos.map(function (codigo) {
             return { codigo: codigo, nome: nomeQuadrante(codigo), titulos: dados.quadrantes.pontos.filter(function (ponto) { return ponto.codigoQuadrante === codigo; }) };
         });
+        var primeiroGraficoDashboard = canvasId === "graficoDispersao";
+        var rotulosCompactos = primeiroGraficoDashboard ? grupos.map(function (grupo) {
+            var altaPopularidade = grupo.codigo.indexOf("POPULAR_") === 0;
+            var altaAvaliacao = grupo.codigo.endsWith("BEM_AVALIADO");
+            return [altaPopularidade ? "Alta" : "Baixa", "populari-", "dade", altaAvaliacao ? "e alta" : "e baixa", "avaliação"];
+        }) : null;
         var rotulos = grupos.map(function (grupo) {
-            return grupo.nome.replace(" e ", "\ne ");
+            if (!primeiroGraficoDashboard) return grupo.nome.replace(" e ", "\ne ");
+            var altaPopularidade = grupo.codigo.indexOf("POPULAR_") === 0;
+            var altaAvaliacao = grupo.codigo.endsWith("BEM_AVALIADO");
+            return [altaPopularidade ? "Alta" : "Baixa", "popularidade", altaAvaliacao ? "e alta" : "e baixa", "avaliação"];
         });
+        var ticksEixoX = primeiroGraficoDashboard
+            ? { color: function (context) { return coresQuadrantes[codigos[context.index]] || "#ddd"; }, align: "center", crossAlign: "center", padding: 8, maxRotation: 0, minRotation: 0, autoSkip: false, font: { size: 12 }, callback: function (valor, indice) { return canvas.clientWidth < 400 ? rotulosCompactos[indice] : rotulos[indice]; } }
+            : { color: "#ddd", maxRotation: 0, minRotation: 0, autoSkip: false };
         return new Chart(canvas, {
             type: "bar",
             data: { labels: rotulos, datasets: [{
@@ -127,6 +115,7 @@
             }] },
             options: {
                 responsive: true, maintainAspectRatio: false,
+                layout: primeiroGraficoDashboard ? { padding: { bottom: 8 } } : undefined,
                 plugins: {
                     legend: { display: false },
                     tooltip: { callbacks: { label: function (context) {
@@ -142,7 +131,7 @@
                     } } }
                 },
                 scales: {
-                    x: { title: { display: true, text: "Classificação", color: "#ddd" }, ticks: { color: "#ddd", maxRotation: 0, minRotation: 0, autoSkip: false }, grid: { display: false } },
+                    x: { title: { display: true, text: "Classificação", color: "#ddd", padding: primeiroGraficoDashboard ? { top: 8 } : undefined }, ticks: ticksEixoX, grid: { display: false } },
                     y: { beginAtZero: true, title: { display: true, text: "Quantidade de títulos", color: "#ddd" }, ticks: { color: "#bbb", precision: 0 }, grid: { color: "rgba(255,255,255,.1)" } }
                 }
             }
@@ -160,7 +149,6 @@
 
     function renderizarDispersoes(dados) {
         var limites = dados.quadrantes.limites;
-        renderizarContextoQuadrantes(limites);
         document.getElementById("limitesQuadrantesDesempenho").textContent = formatarContexto(limites);
         var semDados = dados.quadrantes.pontos.length === 0;
         document.getElementById("semPontos").hidden = !semDados;
@@ -272,7 +260,6 @@
         document.getElementById("tabelaGeneros").innerHTML = '<tr><td colspan="3">Dados indisponíveis.</td></tr>';
         document.getElementById("tabelaAtencao").innerHTML = '<tr><td colspan="5">Dados indisponíveis.</td></tr>';
         document.getElementById("insightsAtuais").innerHTML = '<p class="estado-vazio">Insights indisponíveis enquanto a análise não puder ser carregada.</p>';
-        document.getElementById("limitesQuadrantes").textContent = "";
         document.getElementById("limitesQuadrantesDesempenho").textContent = "";
         document.getElementById("semPontos").hidden = false;
         document.getElementById("semPontosDesempenho").hidden = false;
