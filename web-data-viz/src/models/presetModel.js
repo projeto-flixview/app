@@ -80,6 +80,11 @@ function listarGeneros() {
     return database.executar(instrucaoSql);
 }
 
+function listarTitulosPorIds(ids) {
+    if (!Array.isArray(ids) || !ids.length) return Promise.resolve([]);
+    return database.executar("SELECT idTitulo FROM titulo WHERE idTitulo IN (" + ids.map(function () { return "?"; }).join(",") + ")", ids);
+}
+
 module.exports = {
     listarPorUsuario,
     buscarPorId,
@@ -87,5 +92,6 @@ module.exports = {
     atualizar,
     deletar,
     listarTitulos,
-    listarGeneros
+    listarGeneros,
+    listarTitulosPorIds
 };

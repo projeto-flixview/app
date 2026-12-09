@@ -53,7 +53,8 @@ function normalizarFiltros(entrada) {
         }),
         popularidadeMax: opcionalNumero(entrada.popularidadeMax, "popularidadeMax", {
             min: 0, max: 1000000000000
-        })
+        }),
+        tituloIds: []
     };
 
     if (entrada.generoIds !== undefined) {
@@ -66,6 +67,12 @@ function normalizarFiltros(entrada) {
         if (idsUnicos.some(function (id) { return id === null; })) throw erroParametro("Parâmetro generoIds inválido.");
         filtros.generoIds = idsUnicos;
         filtros.generoId = null;
+    }
+
+    if (entrada.tituloIds !== undefined) {
+        if (!Array.isArray(entrada.tituloIds) || entrada.tituloIds.length > 1000) throw erroParametro("Parâmetro tituloIds inválido.");
+        filtros.tituloIds = Array.from(new Set(entrada.tituloIds.map(function (id) { return opcionalNumero(id, "tituloIds", { inteiro: true, min: 1, max: 2147483647 }); })));
+        if (filtros.tituloIds.some(function (id) { return id === null; }) || filtros.tituloIds.length !== entrada.tituloIds.length) throw erroParametro("Parâmetro tituloIds inválido.");
     }
 
     [["anoInicio", "anoFim"], ["avaliacaoMin", "avaliacaoMax"], ["popularidadeMin", "popularidadeMax"]].forEach(function (par) {
@@ -100,6 +107,11 @@ async function analisar(req, res) {
             if (idsGenero.some(function (id) { return !generosValidos.has(Number(id)); })) {
                 return res.status(400).json({ erro: "Um ou mais gêneros não existem no catálogo." });
             }
+        }
+        if (filtros.tituloIds.length) {
+            var titulosEncontrados = await dashboardModel.listarTitulosPorIds(filtros.tituloIds);
+            var titulosValidos = new Set(titulosEncontrados.map(function (item) { return Number(item.idTitulo); }));
+            if (filtros.tituloIds.some(function (id) { return !titulosValidos.has(Number(id)); })) return res.status(400).json({ erro: "Um ou mais títulos não existem no catálogo." });
         }
         var rows = await dashboardModel.obterCatalogo(filtros);
         var resultado = analyticsService.analisar(rows, filtros);
@@ -173,6 +185,13 @@ async function buscar(req, res) {
 async function identificarInsights(req, res) {
     try {
         var filtros = normalizarFiltros(req.body && req.body.filtros);
+        if (filtros.tituloIds.length) {
+            var titulosEncontrados = await dashboardModel.listarTitulosPorIds(filtros.tituloIds);
+            var titulosValidos = new Set(titulosEncontrados.map(function (item) { return Number(item.idTitulo); }));
+            if (filtros.tituloIds.some(function (id) { return !titulosValidos.has(Number(id)); })) {
+                return res.status(400).json({ erro: "Um ou mais títulos não existem no catálogo." });
+            }
+        }
         var rows = await dashboardModel.obterCatalogo(filtros);
         var resultado = analyticsService.analisar(rows, filtros);
         var novosInsights = await dashboardModel.salvarInsights(

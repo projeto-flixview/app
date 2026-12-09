@@ -183,11 +183,11 @@
             </header>
 
             <section id="presetTypePicker" class="preset-type-picker" aria-label="Tipo de preset" hidden>
+                <button type="button" data-preset-type="titulos"><strong>Títulos</strong><span>Escolha títulos específicos do catálogo.</span></button>
                 <button type="button" data-preset-type="genero"><strong>Gênero</strong><span>Filtre por um ou mais gêneros do catálogo.</span></button>
                 <button type="button" data-preset-type="ano"><strong>Ano de lançamento</strong><span>Defina uma faixa de anos.</span></button>
                 <button type="button" data-preset-type="popularidade"><strong>Popularidade</strong><span>Defina limites de popularidade.</span></button>
                 <button type="button" data-preset-type="avaliacao"><strong>Avaliação</strong><span>Defina uma faixa de notas.</span></button>
-                <button type="button" data-preset-type="combinado"><strong>Filtros combinados</strong><span>Combine os filtros analíticos disponíveis.</span></button>
                 <button type="button" data-preset-type="colunas"><strong>Colunas da tabela</strong><span>Personalize as colunas da prévia do catálogo.</span></button>
             </section>
 
@@ -200,25 +200,9 @@
                 </section>
 
             <form id="presetForm" class="preset-form">
-                <p id="presetTypeTitle" class="preset-type-title"></p>
                 <label for="presetName">Nome do preset</label>
                 <input id="presetName" name="nome" type="text" maxlength="100" placeholder="Ex.: Filmes para analisar" required>
-
-                <fieldset id="presetFilterFields" class="preset-fields">
-                    <legend>Filtros</legend>
-                    <label data-filter-field="genero">Gênero(s)<select id="presetGenres" multiple size="6"></select></label>
-                    <small data-filter-field="genero">Use Ctrl ou Command para combinar gêneros.</small>
-                    <label data-filter-field="ano">Ano inicial<select id="presetYearStart"><option value="">Sem limite</option></select></label>
-                    <label data-filter-field="ano">Ano final<select id="presetYearEnd"><option value="">Sem limite</option></select></label>
-                    <label data-filter-field="avaliacao">Nota mínima<input id="presetRatingMin" type="number" min="0" max="10" step="0.1"></label>
-                    <label data-filter-field="avaliacao">Nota máxima<input id="presetRatingMax" type="number" min="0" max="10" step="0.1"></label>
-                    <label data-filter-field="popularidade">Popularidade mínima<input id="presetPopularityMin" type="number" min="0" step="0.1"></label>
-                    <label data-filter-field="popularidade">Popularidade máxima<input id="presetPopularityMax" type="number" min="0" step="0.1"></label>
-                </fieldset>
-                <fieldset class="preset-fields" data-field-type="colunas">
-                    <legend>Colunas da tabela</legend>
-                    <div class="preset-columns" id="presetColumns"></div>
-                </fieldset>
+                <section id="presetSections" class="preset-sections" aria-label="Configurações selecionadas"></section>
 
                 <div class="preset-actions">
                     <button class="preset-save" id="savePreset" type="submit">Criar preset</button>
