@@ -20,6 +20,7 @@ async function solicitar(idUsuario, emailNovo) {
     if (typeof emailNovo !== "string") throw erro("Informe um novo e-mail válido.", 400);
     emailNovo = emailNovo.trim().toLowerCase();
     if (emailNovo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNovo)) throw erro("Informe um novo e-mail válido.", 400);
+    emailService.obterUrlRetornoAutorizacaoEmail("autorizado");
 
     var token = crypto.randomBytes(32).toString("hex");
     var inicio = await emailAlteracaoModel.iniciar(idUsuario, emailNovo, hash(token));
@@ -39,6 +40,7 @@ async function solicitar(idUsuario, emailNovo) {
 }
 
 async function reenviarLink(idUsuario) {
+    emailService.obterUrlRetornoAutorizacaoEmail("autorizado");
     var token = crypto.randomBytes(32).toString("hex");
     var resultado = await emailAlteracaoModel.reenviarAutorizacao(idUsuario, hash(token));
     if (resultado.tipo === "ausente") {
@@ -87,6 +89,7 @@ function mascararEmail(email) {
 async function pendente(idUsuario) {
     var solicitacao = await emailAlteracaoModel.pendente(idUsuario);
     if (!solicitacao) return { pendente: false, autorizado: false, segundosParaReenvio: 0 };
+    if (solicitacao.expirado) return { pendente: false, autorizado: Boolean(solicitacao.autorizado), expirado: true, segundosParaReenvio: 0 };
 
     return {
         pendente: true,

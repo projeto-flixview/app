@@ -37,6 +37,26 @@ function escaparHtml(texto) {
     });
 }
 
+function obterBaseAplicacao() {
+    var urlBase;
+    try { urlBase = new URL((process.env.APP_BASE_URL || "").trim()); }
+    catch (erro) { throw new Error("APP_BASE_URL deve conter uma URL HTTP ou HTTPS válida."); }
+    if (urlBase.protocol !== "http:" && urlBase.protocol !== "https:" || urlBase.search || urlBase.hash || urlBase.username || urlBase.password) {
+        throw new Error("APP_BASE_URL deve ser uma URL HTTP ou HTTPS sem parâmetros, fragmento ou credenciais.");
+    }
+    var ambienteProducao = process.env.AMBIENTE_PROCESSO === "producao" || process.env.NODE_ENV === "production";
+    if (ambienteProducao && /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i.test(urlBase.hostname)) {
+        throw new Error("APP_BASE_URL deve usar o endereço público da aplicação em produção.");
+    }
+    return urlBase.href.replace(/\/$/, "");
+}
+
+function obterUrlRetornoAutorizacaoEmail(estado) {
+    var estadosPermitidos = ["autorizado", "invalido", "falha"];
+    var estadoSeguro = estadosPermitidos.indexOf(estado) === -1 ? "falha" : estado;
+    return obterBaseAplicacao() + "/html/area-usuario.html?emailStatus=" + encodeURIComponent(estadoSeguro);
+}
+
 async function enviarRecuperacao(usuario, token) {
     // Valida SMTP e APP_BASE_URL antes de montar o link para reportar a chave ausente.
     var transporteAtivo = obterTransporte();
@@ -54,24 +74,7 @@ async function enviarRecuperacao(usuario, token) {
 
 async function enviarAutorizacaoEmail(usuario, token) {
     var transporteAtivo = obterTransporte();
-    var urlBase;
-    try {
-        urlBase = new URL(process.env.APP_BASE_URL.trim());
-    } catch (erro) {
-        throw new Error("APP_BASE_URL deve conter uma URL HTTP ou HTTPS válida para o link de autorização.");
-    }
-    if (urlBase.protocol !== "http:" && urlBase.protocol !== "https:") {
-        throw new Error("APP_BASE_URL deve usar HTTP ou HTTPS para o link de autorização.");
-    }
-    if (urlBase.search || urlBase.hash || urlBase.username || urlBase.password) {
-        throw new Error("APP_BASE_URL deve ser uma URL base sem parâmetros, fragmento ou credenciais.");
-    }
-    var ambienteProducao = process.env.AMBIENTE_PROCESSO === "producao" || process.env.NODE_ENV === "production";
-    if (ambienteProducao && /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i.test(urlBase.hostname)) {
-        throw new Error("APP_BASE_URL deve usar o endereço público da aplicação em produção.");
-    }
-    var baseUrl = urlBase.href.replace(/\/$/, "");
-    var link = baseUrl + "/html/area-usuario.html?emailToken=" + encodeURIComponent(token);
+    var link = obterBaseAplicacao() + "/usuarios/email/autorizar/" + encodeURIComponent(token);
     var nome = escaparHtml(usuario.nome || "");
     await transporteAtivo.sendMail({
         from: process.env.SMTP_FROM,
@@ -97,5 +100,6 @@ async function enviarCodigoAlteracaoEmail(usuario, codigo) {
 module.exports = {
     enviarRecuperacao: enviarRecuperacao,
     enviarAutorizacaoEmail: enviarAutorizacaoEmail,
-    enviarCodigoAlteracaoEmail: enviarCodigoAlteracaoEmail
+    enviarCodigoAlteracaoEmail: enviarCodigoAlteracaoEmail,
+    obterUrlRetornoAutorizacaoEmail: obterUrlRetornoAutorizacaoEmail
 };

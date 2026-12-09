@@ -7,6 +7,7 @@
     var telaConfiguracoes = document.getElementById("tela-configuracoes");
     var parametrosUrl = new URLSearchParams(window.location.search);
     var tokenAutorizacaoEmail = parametrosUrl.get("emailToken");
+    var estadoRetornoEmail = parametrosUrl.get("emailStatus");
 
     function request(url, options) {
         options = options || {};
@@ -113,6 +114,7 @@
                             mostrarFeedbackEmail(resultado.mensagem, "sucesso");
                             cancelarEdicao();
                             mostrarFeedbackEmail(resultado.mensagem, "sucesso");
+                            return carregarSolicitacaoEmail();
                         });
                 }
                 cancelarEdicao();
@@ -167,6 +169,7 @@
                 prefixoFeedbackReenvioLink = "Novo link enviado! O anterior foi invalidado.";
                 tipoFeedbackReenvioLink = "sucesso";
                 mostrarFeedbackEmail(prefixoFeedbackReenvioLink + " Você poderá solicitar outro link em " + (dados.segundosParaReenvio || 60) + " segundos.", "sucesso");
+                window.FlixViewFeedback.toast("Link de autorização reenviado ao e-mail atual.", { tipo: "sucesso" });
                 document.getElementById("reenvio-link-email").hidden = false;
                 iniciarCooldownLink(dados.segundosParaReenvio || 60);
             })
@@ -174,6 +177,7 @@
                 prefixoFeedbackReenvioLink = erro.message;
                 tipoFeedbackReenvioLink = "erro";
                 mostrarFeedbackEmail(erro.message, "erro");
+                window.FlixViewFeedback.toast(erro.message, { tipo: "erro" });
                 document.getElementById("reenvio-link-email").hidden = false;
                 if (erro.dados && erro.dados.segundosRestantes > 0) iniciarCooldownLink(erro.dados.segundosRestantes);
             })
@@ -227,6 +231,8 @@
                 else atualizarControleReenvioLink();
             } else if (dados.pendente && dados.autorizado) {
                 document.getElementById("reenvio-link-email").hidden = true;
+                clearInterval(contadorCooldownLink);
+                fimCooldownLink = 0;
                 prefixoFeedbackReenvioCodigo = "Autorização concluída. Informe o código enviado para " + dados.emailMascarado + ".";
                 mostrarFeedbackEmail(prefixoFeedbackReenvioCodigo, "sucesso");
                 if (dados.segundosParaReenvio > 0) {
@@ -239,8 +245,9 @@
                 clearInterval(contadorCooldownLink);
                 fimCooldownLink = 0;
                 pararCooldownReenvio();
-                mostrarFeedbackEmail("");
+                mostrarFeedbackEmail(dados.expirado ? "A solicitação de alteração expirou. Inicie uma nova solicitação para continuar." : "");
             }
+            return dados;
         }).catch(function (erro) {
             mostrarFeedbackEmail(erro.message, "erro");
         });
@@ -279,6 +286,7 @@
         request("/usuarios/me/email/confirmar", { method: "POST", body: JSON.stringify({ codigo: codigo }) })
             .then(function (dados) {
                 usuario.email = dados.email;
+                sessionStorage.setItem("EMAIL_USUARIO", dados.email);
                 document.getElementById("email").value = dados.email;
                 document.getElementById("form-codigo-email").hidden = true;
                 pararCooldownReenvio();
@@ -355,15 +363,24 @@
 
     autorizacaoEmailConcluida.then(function (linkAutorizado) {
         if (!token) {
-            if (linkAutorizado || tokenAutorizacaoEmail) {
+            if (linkAutorizado || tokenAutorizacaoEmail || estadoRetornoEmail) {
                 document.getElementById("tela-painel").hidden = false;
                 document.getElementById("tela-suporte").hidden = true;
                 document.getElementById("tela-configuracoes").hidden = true;
-                document.getElementById("boas-vindas").textContent = "Autorização de alteração de e-mail";
-                document.getElementById("titulo-conta").textContent = "Confirmação da solicitação";
+                document.getElementById("boas-vindas").textContent = "Alteração de e-mail";
+                document.getElementById("titulo-conta").textContent = "Acesse sua conta para continuar";
                 document.getElementById("form-conta").hidden = true;
                 document.getElementById("btn-editar").hidden = true;
                 document.getElementById("reenvio-link-email").hidden = true;
+                document.getElementById("form-codigo-email").hidden = true;
+                document.getElementById("login-apos-autorizacao").hidden = false;
+                if (linkAutorizado || estadoRetornoEmail === "autorizado") {
+                    mostrarFeedbackEmail("O e-mail atual foi autorizado. Entre na sua conta para informar o código enviado ao novo endereço.", "sucesso");
+                } else if (estadoRetornoEmail === "invalido") {
+                    mostrarFeedbackEmail("Este link é inválido, expirou ou já foi utilizado. Entre na sua conta para consultar a solicitação.", "erro");
+                } else {
+                    mostrarFeedbackEmail("Não foi possível concluir a autorização. Entre na sua conta para consultar o estado da solicitação.", "erro");
+                }
                 return;
             }
             return mostrarErroAutenticacao(new Error("Sessão não encontrada."));
@@ -375,10 +392,20 @@
         document.getElementById("email").value = usuario.email;
         document.getElementById("cargo").value = usuario.idCargo === "ADM0001" ? "Administrador" : "Analista de Conteúdo";
         document.getElementById("boas-vindas").textContent = "Olá, " + usuario.nome;
+        document.getElementById("login-apos-autorizacao").hidden = true;
         if (["#painel", "#suporte", "#configuracoes"].indexOf(window.location.hash) >= 0) {
             exibirTela(window.location.hash.slice(1));
         }
-        carregarSolicitacaoEmail();
+        return carregarSolicitacaoEmail().then(function (solicitacao) {
+            if ((linkAutorizado || estadoRetornoEmail === "autorizado") && solicitacao && !solicitacao.pendente) {
+                mostrarFeedbackEmail("A autorização foi processada. Entre com a conta que iniciou a solicitação para concluir a alteração.", "sucesso");
+            } else if (estadoRetornoEmail === "invalido") {
+                mostrarFeedbackEmail("Este link é inválido, expirou ou já foi utilizado.", "erro");
+            } else if (estadoRetornoEmail === "falha") {
+                mostrarFeedbackEmail("Não foi possível concluir a autorização. Consulte o estado da solicitação ou solicite um novo link.", "erro");
+            }
+            if (linkAutorizado || estadoRetornoEmail) window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+        });
         }).catch(mostrarErroAutenticacao);
     });
 })();
