@@ -15,6 +15,7 @@
     var sequenciaDashboard = 0;
     var presetsDashboard = [];
     var presetAtivoDashboard = null;
+    var generosPresetAtivo = null;
     var atualizandoFiltrosPreset = false;
 
     var coresQuadrantes = {
@@ -48,10 +49,9 @@
 
     function obterFiltros() {
         var valor = function (id) { var campo = document.getElementById(id); return campo && campo.value !== "" ? campo.value : null; };
-        var generos = Array.from(document.getElementById("filtroGenero").selectedOptions).map(function (opcao) { return Number(opcao.value); }).filter(function (id) { return Number.isInteger(id) && id > 0; });
         return {
-            generoId: null,
-            generoIds: generos,
+            generoId: generosPresetAtivo && generosPresetAtivo.length > 1 ? null : (generosPresetAtivo && generosPresetAtivo.length === 1 ? generosPresetAtivo[0] : valor("filtroGenero")),
+            generoIds: generosPresetAtivo && generosPresetAtivo.length > 1 ? generosPresetAtivo.slice() : undefined,
             anoInicio: valor("filtroAnoInicio"),
             anoFim: valor("filtroAnoFim"),
             avaliacaoMin: valor("filtroNotaMin"),
@@ -63,7 +63,6 @@
 
     function atualizarOpcoes(opcoes) {
         var genero = document.getElementById("filtroGenero");
-        genero.replaceChildren();
         opcoes.generos.forEach(function (item) {
             var option = document.createElement("option");
             option.value = item.idGenero;
@@ -370,11 +369,12 @@
         filtros.forEach(function (id) { document.getElementById(id).value = ""; });
         document.querySelectorAll("#filtroGenero option").forEach(function (opcao) { opcao.selected = false; });
         presetAtivoDashboard = null;
+        generosPresetAtivo = null;
         sessionStorage.removeItem("ID_PRESET_DASHBOARD");
         atualizarIdentificacaoPreset();
         carregarDashboard();
     });
-    filtros.forEach(function (id) { document.getElementById(id).addEventListener("input", function () { if (!atualizandoFiltrosPreset) { presetAtivoDashboard = null; sessionStorage.removeItem("ID_PRESET_DASHBOARD"); } atualizarIdentificacaoPreset(); agendarAtualizacao(); }); document.getElementById(id).addEventListener("change", function () { if (!atualizandoFiltrosPreset) { presetAtivoDashboard = null; sessionStorage.removeItem("ID_PRESET_DASHBOARD"); } atualizarIdentificacaoPreset(); agendarAtualizacao(); }); });
+    filtros.forEach(function (id) { document.getElementById(id).addEventListener("input", function () { if (!atualizandoFiltrosPreset) { if (id === "filtroGenero") generosPresetAtivo = null; presetAtivoDashboard = null; sessionStorage.removeItem("ID_PRESET_DASHBOARD"); } atualizarIdentificacaoPreset(); agendarAtualizacao(); }); document.getElementById(id).addEventListener("change", function () { if (!atualizandoFiltrosPreset) { if (id === "filtroGenero") generosPresetAtivo = null; presetAtivoDashboard = null; sessionStorage.removeItem("ID_PRESET_DASHBOARD"); } atualizarIdentificacaoPreset(); agendarAtualizacao(); }); });
 
     function atualizarIdentificacaoPreset() {
         var alvo = document.getElementById("presetAtivo");
@@ -395,7 +395,8 @@
         atualizandoFiltrosPreset = true;
         var generos = Array.isArray(filtrosPreset.generoIds) ? filtrosPreset.generoIds.map(Number) :
             (filtrosPreset.generoId ? [Number(filtrosPreset.generoId)] : []);
-        Array.from(document.getElementById("filtroGenero").options).forEach(function (opcao) { opcao.selected = generos.indexOf(Number(opcao.value)) !== -1; });
+        generosPresetAtivo = generos;
+        document.getElementById("filtroGenero").value = generos.length === 1 ? String(generos[0]) : "";
         var mapa = { anoInicio: "filtroAnoInicio", anoFim: "filtroAnoFim", avaliacaoMin: "filtroNotaMin", avaliacaoMax: "filtroNotaMax", popularidadeMin: "filtroPopularidadeMin", popularidadeMax: "filtroPopularidadeMax" };
         Object.keys(mapa).forEach(function (chave) { document.getElementById(mapa[chave]).value = filtrosPreset[chave] === null || filtrosPreset[chave] === undefined ? "" : filtrosPreset[chave]; });
         atualizandoFiltrosPreset = false;
@@ -404,6 +405,9 @@
     function aplicarPresetDashboard(preset) {
         presetAtivoDashboard = preset;
         sessionStorage.setItem("ID_PRESET_DASHBOARD", String(preset.idPreset));
+        if (Array.isArray(preset.filtros && preset.filtros.generoIds) && preset.filtros.generoIds.length > 1) {
+            preset.filtros.generoIds = preset.filtros.generoIds.map(Number);
+        }
         aplicarFiltrosNaInterface(preset.filtros || { generoIds: preset.generos || [] });
         atualizarIdentificacaoPreset();
         carregarDashboard();
@@ -411,6 +415,7 @@
 
     function removerPresetDashboard() {
         presetAtivoDashboard = null;
+        generosPresetAtivo = null;
         sessionStorage.removeItem("ID_PRESET_DASHBOARD");
         aplicarFiltrosNaInterface({ generoIds: [], anoInicio: null, anoFim: null, avaliacaoMin: null, avaliacaoMax: null, popularidadeMin: null, popularidadeMax: null });
         atualizarIdentificacaoPreset();
