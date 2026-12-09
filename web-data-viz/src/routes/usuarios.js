@@ -35,6 +35,7 @@ router.post("/me/email", usuarioController.solicitarAlteracaoEmail);
 router.post("/me/email/reenviar-link", usuarioController.reenviarLinkAlteracaoEmail);
 router.get("/me/email", usuarioController.obterAlteracaoEmail);
 router.post("/email/autorizar", usuarioController.autorizarAlteracaoEmail);
+router.get("/email/autorizar/:token", usuarioController.autorizarAlteracaoEmailPorLink);
 router.post("/me/email/reenviar-codigo", usuarioController.reenviarCodigoAlteracaoEmail);
 router.post("/me/email/confirmar", usuarioController.confirmarAlteracaoEmail);
 

@@ -73,7 +73,7 @@ async function autorizar(hashToken, hashCodigo) {
 
 async function pendente(idUsuario) {
     var resultado = await database.executar(
-        "SELECT idAlteracao, emailNovo, autorizado, dataExpiracao, dataCriacao, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(dataCriacao, INTERVAL 60 SECOND)) / 1000000)) AS segundosRestantes FROM emailAlteracao WHERE fkUsuario = ? AND utilizado = 0 AND dataExpiracao > CURRENT_TIMESTAMP ORDER BY idAlteracao DESC LIMIT 1;",
+        "SELECT idAlteracao, emailNovo, autorizado, dataExpiracao, dataCriacao, (dataExpiracao <= CURRENT_TIMESTAMP) AS expirado, CEIL(GREATEST(0, TIMESTAMPDIFF(MICROSECOND, CURRENT_TIMESTAMP, DATE_ADD(dataCriacao, INTERVAL 60 SECOND)) / 1000000)) AS segundosRestantes FROM emailAlteracao WHERE fkUsuario = ? AND utilizado = 0 ORDER BY idAlteracao DESC LIMIT 1;",
         [idUsuario]
     );
     return resultado[0] || null;

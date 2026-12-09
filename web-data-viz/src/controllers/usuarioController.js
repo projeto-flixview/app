@@ -2,6 +2,7 @@ var usuarioModel = require("../models/usuarioModel");
 var senhaService = require("../services/senhaService");
 var recuperacaoSenhaService = require("../services/recuperacaoSenhaService");
 var emailAlteracaoService = require("../services/emailAlteracaoService");
+var emailService = require("../services/emailService");
 var crypto = require("crypto");
 
 function segredoSessao() {
@@ -197,6 +198,18 @@ async function autorizarAlteracaoEmail(req, res) {
     }
 }
 
+async function autorizarAlteracaoEmailPorLink(req, res) {
+    var estado = "autorizado";
+    try {
+        await emailAlteracaoService.autorizar(req.params.token);
+    } catch (erro) {
+        estado = erro.status === 400 ? "invalido" : "falha";
+        if (!erro.status) console.error("Falha ao processar link de autorização de alteração de e-mail.");
+    }
+    try { return res.redirect(303, emailService.obterUrlRetornoAutorizacaoEmail(estado)); }
+    catch (erroUrl) { return res.status(500).send("Não foi possível abrir a área de usuário. Verifique a configuração da URL pública da aplicação."); }
+}
+
 async function obterAlteracaoEmail(req, res) {
     var idUsuario = obterUsuarioAutenticado(req, res);
     if (!idUsuario) return;
@@ -383,6 +396,7 @@ module.exports = {
     solicitarAlteracaoEmail,
     reenviarLinkAlteracaoEmail,
     autorizarAlteracaoEmail,
+    autorizarAlteracaoEmailPorLink,
     obterAlteracaoEmail,
     reenviarCodigoAlteracaoEmail,
     confirmarAlteracaoEmail
