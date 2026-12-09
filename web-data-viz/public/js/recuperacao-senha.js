@@ -6,9 +6,6 @@
     const btnReenviar = document.getElementById("btn-reenviar");
     const statusReenvio = document.getElementById("status-reenvio");
     const titulo = document.getElementById("titulo-pagina");
-    const alerta = document.getElementById("alerta");
-    const textoAlerta = document.getElementById("alerta-texto");
-    const linkLogin = document.getElementById("link-login");
     const textoSolicitar = btnSolicitar.textContent;
     const textoReenviar = btnReenviar.textContent;
     const tokenRecuperacao = new URLSearchParams(window.location.search).get("token") || "";
@@ -17,14 +14,12 @@
     let fimCooldown = 0;
     let solicitacaoEmAndamento = false;
 
-    function exibirAlerta(mensagem, mostrarLogin) {
-        textoAlerta.textContent = mensagem;
-        linkLogin.hidden = !mostrarLogin;
-        alerta.hidden = false;
-    }
-
-    function fecharAlerta() {
-        alerta.hidden = true;
+    function exibirAlerta(mensagem, mostrarLogin, tipo) {
+        window.FlixViewFeedback.toast(mensagem, {
+            tipo: tipo || "erro",
+            duracao: 5500,
+            acao: mostrarLogin ? { rotulo: "Ir para o login", href: "./login-cadastro.html" } : null
+        });
     }
 
     function atualizarControles() {
@@ -69,16 +64,15 @@
             });
             const resultado = await resposta.json();
             if (!resposta.ok) throw new Error(resultado.erro || "Não foi possível processar a solicitação.");
-            exibirAlerta("Verifique sua caixa de e-mail.", false);
+            exibirAlerta("Verifique sua caixa de e-mail.", false, "sucesso");
         } catch (erro) {
-            exibirAlerta(erro.message || "Não foi possível processar a solicitação.", false);
+            exibirAlerta(erro.message || "Não foi possível processar a solicitação.", false, "erro");
         } finally {
             solicitacaoEmAndamento = false;
             atualizarControles();
         }
     }
 
-    document.getElementById("fechar-alerta").addEventListener("click", fecharAlerta);
     btnReenviar.addEventListener("click", function () {
         if (!btnReenviar.disabled) solicitarRecuperacao();
     });
@@ -86,20 +80,18 @@
     formRecuperacao.addEventListener("submit", function (evento) {
         evento.preventDefault();
         if (solicitacaoEmAndamento || Date.now() < fimCooldown) return;
-        if (!formRecuperacao.reportValidity()) return;
         emailSolicitado = document.getElementById("recuperacao_email").value.trim();
         solicitarRecuperacao();
     });
 
     formRedefinicao.addEventListener("submit", async function (evento) {
         evento.preventDefault();
-        if (!formRedefinicao.reportValidity()) return;
-
         const senha = document.getElementById("nova_senha").value;
         const confirmacao = document.getElementById("confirmar_nova_senha").value;
         if (senha !== confirmacao) {
             document.getElementById("confirmar_nova_senha").setCustomValidity("As senhas não coincidem.");
-            document.getElementById("confirmar_nova_senha").reportValidity();
+            window.FlixViewFeedback.toast("As senhas não coincidem.", { tipo: "erro" });
+            document.getElementById("confirmar_nova_senha").focus();
             return;
         }
         document.getElementById("confirmar_nova_senha").setCustomValidity("");
@@ -111,9 +103,9 @@
             });
             const resultado = await resposta.json();
             if (!resposta.ok) throw new Error(resultado.erro || "Não foi possível redefinir a senha.");
-            exibirAlerta("Sua senha foi modificada com sucesso!", true);
+            exibirAlerta("Sua senha foi modificada com sucesso!", true, "sucesso");
         } catch (erro) {
-            exibirAlerta(erro.message || "Não foi possível redefinir a senha.", false);
+            exibirAlerta(erro.message || "Não foi possível redefinir a senha.", false, "erro");
         }
     });
 
@@ -136,7 +128,7 @@
             formRedefinicao.hidden = false;
         }).catch(function (erro) {
             titulo.textContent = "Link de recuperação indisponível";
-            exibirAlerta(erro.message || "Não foi possível validar o link agora.", true);
+            exibirAlerta(erro.message || "Não foi possível validar o link agora.", true, "erro");
         });
     }
 })();

@@ -182,7 +182,12 @@
         }
 
         if (acaoExcluir) {
-            if (!window.confirm("Deseja excluir este registro do histórico?")) return;
+            var confirmou = await window.FlixViewFeedback.askConfirmation({
+                titulo: "Excluir relatório",
+                mensagem: "Deseja excluir este registro do histórico?",
+                confirmarTexto: "Excluir registro"
+            });
+            if (!confirmou) return;
             acaoExcluir.disabled = true;
             try {
                 var respostaExclusao = await requisicao("/dashboard/relatorios/" + encodeURIComponent(id), { method: "DELETE" });

@@ -371,8 +371,14 @@
         });
     });
 
-    botaoExcluir.addEventListener("click", function () {
-        if (!idPresetEditor || !window.confirm("Deseja excluir este preset salvo?")) return;
+    botaoExcluir.addEventListener("click", async function () {
+        if (!idPresetEditor) return;
+        var confirmou = await window.FlixViewFeedback.askConfirmation({
+            titulo: "Excluir preset",
+            mensagem: "Deseja excluir este preset salvo? Esta ação não pode ser desfeita.",
+            confirmarTexto: "Excluir preset"
+        });
+        if (!confirmou) return;
 
         botaoExcluir.disabled = true;
         requisicao(urlPreset(idPresetEditor), { method: "DELETE" })
