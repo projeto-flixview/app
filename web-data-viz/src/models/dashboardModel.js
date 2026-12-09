@@ -10,7 +10,14 @@ function obterCatalogo(filtros) {
         WHERE 1 = 1`;
     var parametros = [];
 
-    if (filtros.generoId !== null) {
+    if (Array.isArray(filtros.generoIds) && filtros.generoIds.length) {
+        var idsGeneros = filtros.generoIds;
+        sql += ` AND EXISTS (
+            SELECT 1 FROM titulo_genero tg2
+            WHERE tg2.fkTitulo = t.idTitulo AND tg2.fkGenero IN (${idsGeneros.map(function () { return "?"; }).join(",")})
+        )`;
+        parametros.push.apply(parametros, idsGeneros);
+    } else if (filtros.generoId !== null) {
         sql += ` AND EXISTS (
             SELECT 1 FROM titulo_genero tg2
             WHERE tg2.fkTitulo = t.idTitulo AND tg2.fkGenero = ?
@@ -63,6 +70,11 @@ function obterOpcoesFiltros() {
     ]).then(function (resultados) {
         return { generos: resultados[0], anos: resultados[1].map(function (item) { return item.ano; }) };
     });
+}
+
+function listarGenerosPorIds(ids) {
+    if (!Array.isArray(ids) || !ids.length) return Promise.resolve([]);
+    return database.executar("SELECT idGenero FROM genero WHERE idGenero IN (" + ids.map(function () { return "?"; }).join(",") + ")", ids);
 }
 
 function listarReviews(limite, deslocamento, busca) {
@@ -166,4 +178,4 @@ function listarHistorico(filtros) {
     return database.executar(sql, parametros);
 }
 
-module.exports = { obterCatalogo, obterOpcoesFiltros, listarReviews, buscarConteudo, salvarInsights, listarHistorico };
+module.exports = { obterCatalogo, obterOpcoesFiltros, listarGenerosPorIds, listarReviews, buscarConteudo, salvarInsights, listarHistorico };

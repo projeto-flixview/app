@@ -1837,7 +1837,8 @@ body.pagina-dashboard .bloco-atencao {
 .relatorio-acoes button:hover { border-color: #e50914; }
 .relatorio-botao-principal:disabled,
 .relatorio-acoes button:disabled,
-.relatorios-paginacao button:disabled { opacity: .55; cursor: wait; }
+.relatorios-paginacao button { cursor: pointer; }
+.relatorios-paginacao button:disabled { opacity: .55; cursor: pointer; }
 
 .relatorios-lista { display: grid; gap: 12px; }
 .relatorio-card {
@@ -2026,6 +2027,13 @@ body.pagina-presets .dashboard-sidebar .menu-presets .menu-icon {
     border: 1px solid #444;
     border-radius: 7px;
 }
+
+.dashboard-filtros select[multiple],
+.preset-form select[multiple] { min-height: 112px; padding: 8px 10px; color: #fff; background: #141414; border: 1px solid var(--cinza-borda); border-radius: 6px; font: inherit; }
+.preset-form > fieldset label { display: grid; gap: 6px; margin: 8px 0; color: #ddd; }
+.preset-form > fieldset input[type="number"],
+.preset-form > fieldset select:not([multiple]) { min-height: 38px; padding: 8px 10px; color: #fff; background: #141414; border: 1px solid var(--cinza-borda); border-radius: 6px; font: inherit; }
+.preset-form > fieldset small, .filtro-ajuda { color: #aaa; font-size: 12px; }
 
 .preset-form legend {
     padding: 0 6px;

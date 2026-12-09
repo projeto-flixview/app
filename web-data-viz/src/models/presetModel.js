@@ -54,7 +54,7 @@ function listarTitulos() {
         SELECT
             t.idTitulo,
             t.title,
-            GROUP_CONCAT(DISTINCT g.nome ORDER BY g.nome SEPARATOR ', ') AS genero,
+            GROUP_CONCAT(DISTINCT CONCAT(g.idGenero, ':', g.nome) ORDER BY g.nome SEPARATOR '|') AS genero,
             YEAR(t.release_date) AS ano,
             t.popularity AS popularidade,
             t.vote_average AS avaliacao,
@@ -70,11 +70,22 @@ function listarTitulos() {
     return database.executar(instrucaoSql);
 }
 
+function listarGeneros() {
+    var instrucaoSql = `
+        SELECT DISTINCT g.idGenero, g.nome
+        FROM genero g
+        INNER JOIN titulo_genero tg ON tg.fkGenero = g.idGenero
+        ORDER BY g.nome ASC;
+    `;
+    return database.executar(instrucaoSql);
+}
+
 module.exports = {
     listarPorUsuario,
     buscarPorId,
     cadastrar,
     atualizar,
     deletar,
-    listarTitulos
+    listarTitulos,
+    listarGeneros
 };

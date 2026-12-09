@@ -225,6 +225,9 @@ main {
     margin: 0 0 22px;
 }
 
+.estado-pesquisa { color: var(--cinza-claro); margin: 0 0 18px; }
+.estado-pesquisa[hidden] { display: none; }
+
 
 .grid {
     display: grid;

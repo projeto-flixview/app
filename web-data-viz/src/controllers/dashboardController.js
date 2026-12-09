@@ -56,6 +56,18 @@ function normalizarFiltros(entrada) {
         })
     };
 
+    if (entrada.generoIds !== undefined) {
+        if (!Array.isArray(entrada.generoIds) || entrada.generoIds.length > 100) {
+            throw erroParametro("Parâmetro generoIds inválido.");
+        }
+        var idsUnicos = Array.from(new Set(entrada.generoIds.map(function (id) {
+            return opcionalNumero(id, "generoIds", { inteiro: true, min: 1, max: 2147483647 });
+        })));
+        if (idsUnicos.some(function (id) { return id === null; })) throw erroParametro("Parâmetro generoIds inválido.");
+        filtros.generoIds = idsUnicos;
+        filtros.generoId = null;
+    }
+
     [["anoInicio", "anoFim"], ["avaliacaoMin", "avaliacaoMax"], ["popularidadeMin", "popularidadeMax"]].forEach(function (par) {
         if (filtros[par[0]] !== null &&
             filtros[par[1]] !== null &&
@@ -81,6 +93,14 @@ async function opcoes(req, res) {
 async function analisar(req, res) {
     try {
         var filtros = normalizarFiltros(req.body && req.body.filtros);
+        var idsGenero = Array.isArray(filtros.generoIds) ? filtros.generoIds : (filtros.generoId === null ? [] : [filtros.generoId]);
+        if (idsGenero.length) {
+            var generosEncontrados = await dashboardModel.listarGenerosPorIds(idsGenero);
+            var generosValidos = new Set(generosEncontrados.map(function (item) { return Number(item.idGenero); }));
+            if (idsGenero.some(function (id) { return !generosValidos.has(Number(id)); })) {
+                return res.status(400).json({ erro: "Um ou mais gêneros não existem no catálogo." });
+            }
+        }
         var rows = await dashboardModel.obterCatalogo(filtros);
         var resultado = analyticsService.analisar(rows, filtros);
 

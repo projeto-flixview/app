@@ -1,193 +1,143 @@
 var API_URL = "/catalogos";
+var atrasoPesquisa = null;
+var controladorPesquisa = null;
+var sequenciaPesquisa = 0;
+var TAMANHO_LOTE_RENDER = 60;
 
-function carregarGeneros() {
-
-    fetch(API_URL + "/generos")
+function carregarOpcoesCatalogo(url, idSelect, propriedade) {
+    fetch(API_URL + url)
         .then(function (resposta) {
+            if (!resposta.ok) throw new Error("Falha ao carregar filtros do catálogo.");
             return resposta.json();
         })
-        .then(function (generos) {
-
-            var select = document.getElementById("select_genero");
-
-            for (var i = 0; i < generos.length; i++) {
-
+        .then(function (itens) {
+            var select = document.getElementById(idSelect);
+            itens.forEach(function (item) {
                 var opcao = document.createElement("option");
-
-                opcao.value = generos[i].nome;
-                opcao.textContent = generos[i].nome;
-
+                opcao.value = item[propriedade];
+                opcao.textContent = item[propriedade];
                 select.appendChild(opcao);
-            }
+            });
         })
-        .catch(function (erro) {
-            console.log("Erro ao carregar gêneros:", erro);
-        });
+        .catch(function (erro) { console.error("Erro ao carregar opções do catálogo:", erro); });
 }
 
-function carregarAnos() {
+function carregarGeneros() { carregarOpcoesCatalogo("/generos", "select_genero", "nome"); }
+function carregarAnos() { carregarOpcoesCatalogo("/anos", "select_ano", "ano"); }
 
-    fetch(API_URL + "/anos")
-        .then(function (resposta) {
-            return resposta.json();
-        })
-        .then(function (anos) {
+function parametrosPesquisa() {
+    var parametros = new URLSearchParams();
+    parametros.set("busca", document.getElementById("input_busca").value.trim());
+    parametros.set("genero", document.getElementById("select_genero").value);
+    parametros.set("ano", document.getElementById("select_ano").value);
+    parametros.set("popularidade", document.getElementById("select_popularidade").value);
+    parametros.set("avaliacao", document.getElementById("select_avaliacao").value);
+    return parametros;
+}
 
-            var select = document.getElementById("select_ano");
-
-            for (var i = 0; i < anos.length; i++) {
-
-                var opcao = document.createElement("option");
-
-                opcao.value = anos[i].ano;
-                opcao.textContent = anos[i].ano;
-
-                select.appendChild(opcao);
-            }
-        })
-        .catch(function (erro) {
-            console.log("Erro ao carregar anos:", erro);
-        });
+function agendarPesquisa() {
+    clearTimeout(atrasoPesquisa);
+    atrasoPesquisa = setTimeout(filtrarCatalogo, 250);
 }
 
 function filtrarCatalogo() {
+    var sequencia = ++sequenciaPesquisa;
+    if (controladorPesquisa) controladorPesquisa.abort();
+    controladorPesquisa = new AbortController();
+    var estado = document.getElementById("estadoPesquisa");
+    estado.hidden = false;
+    estado.textContent = "Buscando títulos…";
 
-    var busca = document.getElementById("input_busca").value;
-    var genero = document.getElementById("select_genero").value;
-    var ano = document.getElementById("select_ano").value;
-    var popularidade = document.getElementById("select_popularidade").value;
-    var avaliacao = document.getElementById("select_avaliacao").value;
-
-    var parametros = new URLSearchParams();
-
-    parametros.append("busca", busca);
-    parametros.append("genero", genero);
-    parametros.append("ano", ano);
-    parametros.append("popularidade", popularidade);
-    parametros.append("avaliacao", avaliacao);
-
-    fetch(API_URL + "?" + parametros.toString())
+    fetch(API_URL + "?" + parametrosPesquisa().toString(), { signal: controladorPesquisa.signal })
         .then(function (resposta) {
-            if (!resposta.ok) {
-                throw new Error("Erro ao buscar títulos");
-            }
-
+            if (!resposta.ok) throw new Error("Não foi possível buscar os títulos.");
             return resposta.json();
         })
         .then(function (titulos) {
-            mostrarResultado(titulos);
+            if (sequencia !== sequenciaPesquisa) return;
+            renderizarResultado(titulos, sequencia);
         })
         .catch(function (erro) {
-            console.log("Erro ao carregar catálogo:", erro);
+            if (erro.name === "AbortError" || sequencia !== sequenciaPesquisa) return;
+            estado.textContent = "Não foi possível carregar os títulos. Tente novamente.";
+            console.error("Erro ao carregar catálogo:", erro);
         });
 }
 
-function mostrarResultado(lista) {
-
+function renderizarResultado(lista, sequencia) {
     var grid = document.getElementById("grid");
     var vazio = document.getElementById("vazio");
     var contador = document.getElementById("contador");
+    var estado = document.getElementById("estadoPesquisa");
+    grid.replaceChildren();
 
     if (lista.length === 0) {
-
         grid.style.display = "none";
         vazio.style.display = "block";
-        contador.innerHTML = "";
-
+        contador.textContent = "";
+        estado.hidden = true;
         return;
     }
 
     grid.style.display = "grid";
     vazio.style.display = "none";
+    contador.textContent = lista.length + (lista.length === 1 ? " título encontrado:" : " títulos encontrados:");
+    estado.textContent = "Exibindo todos os " + lista.length + " resultados.";
 
-    contador.textContent = lista.length + " títulos encontrados:";
-
-    var html = "";
-
-    for (var i = 0; i < lista.length; i++) {
-        html += cardHtml(lista[i]);
-    }
-
-    grid.innerHTML = html;
-}
-
-function cardHtml(item) {
-
-    var poster = "";
-
-    if (item.poster_path) {
-
-        if (item.poster_path.indexOf("http") === 0) {
-            poster = item.poster_path;
-        } 
-        else if (item.poster_path.indexOf("/") === 0) {
-            poster = "https://image.tmdb.org/t/p/w500" + item.poster_path;
-        } 
-        else {
-            poster = item.poster_path;
+    var inicio = 0;
+    function renderizarLote() {
+        if (sequencia !== sequenciaPesquisa) return;
+        var fragmento = document.createDocumentFragment();
+        var fim = Math.min(inicio + TAMANHO_LOTE_RENDER, lista.length);
+        for (; inicio < fim; inicio += 1) fragmento.appendChild(criarCard(lista[inicio]));
+        grid.appendChild(fragmento);
+        if (inicio < lista.length) {
+            estado.textContent = "Exibindo " + inicio + " de " + lista.length + " resultados…";
+            window.requestAnimationFrame(renderizarLote);
+        } else {
+            estado.hidden = true;
         }
     }
+    window.requestAnimationFrame(renderizarLote);
+}
 
-    var miolo = "";
-
-    if (poster === "") {
-
-        miolo = `
-            <div class="poster-placeholder">
-                <span>Imagem indisponível</span>
-            </div>
-        `;
-
+function criarCard(item) {
+    var link = document.createElement("a");
+    link.className = "card";
+    link.href = "detalhes-titulo.html?id=" + encodeURIComponent(item.idTitulo);
+    var posterEl = document.createElement("div");
+    posterEl.className = "poster";
+    if (item.poster_path) {
+        var poster = String(item.poster_path);
+        if (poster.indexOf("http") !== 0 && poster.indexOf("/") === 0) poster = "https://image.tmdb.org/t/p/w500" + poster;
+        var imagem = document.createElement("img");
+        imagem.src = poster;
+        imagem.alt = item.title || "Título";
+        imagem.loading = "lazy";
+        posterEl.appendChild(imagem);
     } else {
-
-        miolo = `
-            <img src="${escapeHtml(poster)}"
-                 alt="${escapeHtml(item.title || "Título")}">
-        `;
+        var placeholder = document.createElement("div");
+        placeholder.className = "poster-placeholder";
+        var textoPlaceholder = document.createElement("span");
+        textoPlaceholder.textContent = "Imagem indisponível";
+        placeholder.appendChild(textoPlaceholder);
+        posterEl.appendChild(placeholder);
     }
-
-    return `
-        <a class="card" href="detalhes-titulo.html?id=${encodeURIComponent(item.idTitulo)}">
-
-            <div class="poster">
-
-                ${miolo}
-
-                <div class="card-title">
-                    ${escapeHtml(item.title || "Sem título")}
-                </div>
-
-            </div>
-
-        </a>
-    `;
+    var titulo = document.createElement("div");
+    titulo.className = "card-title";
+    titulo.textContent = item.title || "Sem título";
+    posterEl.appendChild(titulo);
+    link.appendChild(posterEl);
+    return link;
 }
 
-function escapeHtml(valor) {
-
-    return String(valor)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
-
-
-document.getElementById("input_busca")
-    .addEventListener("input", filtrarCatalogo);
-
-document.getElementById("select_genero")
-    .addEventListener("change", filtrarCatalogo);
-
-document.getElementById("select_ano")
-    .addEventListener("change", filtrarCatalogo);
-
-document.getElementById("select_popularidade")
-    .addEventListener("change", filtrarCatalogo);
-
-document.getElementById("select_avaliacao")
-    .addEventListener("change", filtrarCatalogo);
+document.getElementById("input_busca").addEventListener("input", agendarPesquisa);
+["select_genero", "select_ano", "select_popularidade", "select_avaliacao"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", function () {
+        clearTimeout(atrasoPesquisa);
+        filtrarCatalogo();
+    });
+});
 
 carregarGeneros();
 carregarAnos();
