@@ -181,7 +181,9 @@ function analisar(rows, filtros) {
             mediaAvaliacao: item.titulosAvaliados ? item.somaAvaliacao / item.titulosAvaliados : null };
     }).sort(function (a, b) { return (b.mediaAvaliacao || -1) - (a.mediaAvaliacao || -1) || b.quantidadeTitulos - a.quantidadeTitulos; });
 
-    var scopeHash = hash(JSON.stringify(filtros));
+    var filtrosContexto = Object.assign({}, filtros);
+    if (Array.isArray(filtrosContexto.generoIds)) filtrosContexto.generoIds = filtrosContexto.generoIds.slice().sort(function (a, b) { return a - b; });
+    var scopeHash = hash(JSON.stringify(filtrosContexto));
     var classificados = titulos.map(function (item) {
         var estrategia = classificarQuadrante(item, limites);
         return Object.assign({}, item, { categoriaEstrategica: estrategia.categoria, codigoQuadrante: estrategia.codigo, motivoDadosInsuficientes: estrategia.motivo || null });
@@ -191,10 +193,10 @@ function analisar(rows, filtros) {
         return { idTitulo: item.idTitulo, titulo: item.titulo, x: item.popularidade, y: item.avaliacao,
             generos: item.generos.map(function (genero) { return genero.nome; }), codigoQuadrante: estrategia.codigo, categoriaEstrategica: estrategia.categoria };
     });
-    var insights = gerarInsights(titulos, porGenero, limites, filtros, scopeHash);
+    var insights = gerarInsights(titulos, porGenero, limites, filtrosContexto, scopeHash);
 
     return {
-        filtros: filtros,
+        filtros: filtrosContexto,
         indicadores: { quantidadeTitulos: titulos.length, notaMedia: media("avaliacao"), popularidadeMedia: media("popularidade"), totalAvaliacoes: soma("totalVotos") },
         quadrantes: { limites: limites, quantidadeTitulosValidos: pontosValidos.length, pontos: pontos },
         porGenero: porGenero,

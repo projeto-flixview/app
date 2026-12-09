@@ -14,6 +14,9 @@
     var formulario = document.getElementById("presetForm");
     var nomePreset = document.getElementById("presetName");
     var opcoesColunas = document.getElementById("presetColumns");
+    var opcoesGeneros = document.getElementById("presetGenres");
+    var anoInicio = document.getElementById("presetYearStart");
+    var anoFim = document.getElementById("presetYearEnd");
     var botaoSalvar = document.getElementById("savePreset");
     var botaoExcluir = document.getElementById("deletePreset");
     var botaoNovo = document.getElementById("newPreset");
@@ -24,6 +27,8 @@
     var corpoTabela = document.getElementById("presetTableBody");
     var contadorTabela = document.getElementById("previewCount");
     var titulos = [];
+    var generosCatalogo = [];
+    var anosCatalogo = [];
     var presets = [];
     var idPresetEditor = null;
     var idPresetAtivo = Number(sessionStorage.getItem("ID_PRESET_CATALOGO")) || null;
@@ -91,6 +96,35 @@
         });
     }
 
+    function renderizarGeneros(selecionados) {
+        opcoesGeneros.replaceChildren();
+        generosCatalogo.forEach(function (genero) {
+            var opcao = document.createElement("option");
+            opcao.value = String(genero.idGenero);
+            opcao.textContent = genero.nome;
+            opcao.selected = selecionados.indexOf(Number(genero.idGenero)) !== -1;
+            opcoesGeneros.appendChild(opcao);
+        });
+    }
+
+    function generosSelecionados() {
+        return Array.from(opcoesGeneros.selectedOptions).map(function (opcao) { return Number(opcao.value); });
+    }
+
+    function obterFiltrosPreset() {
+        function valor(id) { var campo = document.getElementById(id); return campo.value === "" ? null : campo.value; }
+        return { generoIds: generosSelecionados(), anoInicio: valor("presetYearStart"), anoFim: valor("presetYearEnd"),
+            avaliacaoMin: valor("presetRatingMin"), avaliacaoMax: valor("presetRatingMax"),
+            popularidadeMin: valor("presetPopularityMin"), popularidadeMax: valor("presetPopularityMax") };
+    }
+
+    function carregarFiltrosPreset(filtros) {
+        filtros = filtros || {};
+        renderizarGeneros(Array.isArray(filtros.generoIds) ? filtros.generoIds.map(Number) : []);
+        var campos = { anoInicio: "presetYearStart", anoFim: "presetYearEnd", avaliacaoMin: "presetRatingMin", avaliacaoMax: "presetRatingMax", popularidadeMin: "presetPopularityMin", popularidadeMax: "presetPopularityMax" };
+        Object.keys(campos).forEach(function (chave) { document.getElementById(campos[chave]).value = filtros[chave] === null || filtros[chave] === undefined ? "" : filtros[chave]; });
+    }
+
     function renderizarLista() {
         listaPresets.replaceChildren();
         mensagemVazia.hidden = presets.length > 0;
@@ -105,16 +139,22 @@
             var nome = document.createElement("strong");
             nome.textContent = preset.nome;
             var resumo = document.createElement("span");
-            resumo.textContent = preset.colunas.length + (preset.colunas.length === 1 ? " coluna" : " colunas");
+            var totalGeneros = Array.isArray(preset.generos) ? preset.generos.length : 0;
+            resumo.textContent = preset.colunas.length + (preset.colunas.length === 1 ? " coluna" : " colunas") +
+                (totalGeneros ? " · " + totalGeneros + (totalGeneros === 1 ? " gênero" : " gêneros") : "");
             detalhes.appendChild(nome);
             detalhes.appendChild(resumo);
 
             var botaoUsar = document.createElement("button");
             botaoUsar.type = "button";
-            botaoUsar.textContent = Number(preset.idPreset) === idPresetAtivo ? "Em uso" : "Usar preset";
+            botaoUsar.textContent = "Aplicar na Dashboard";
             botaoUsar.setAttribute("aria-pressed", Number(preset.idPreset) === idPresetAtivo ? "true" : "false");
             botaoUsar.addEventListener("click", function () {
                 selecionarPreset(preset);
+                window.location.hash = "#dashboard";
+                window.setTimeout(function () {
+                    window.dispatchEvent(new CustomEvent("dashboard:aplicarpreset", { detail: { preset: preset } }));
+                }, 0);
             });
 
             item.appendChild(detalhes);
@@ -129,6 +169,7 @@
         sessionStorage.setItem("ID_PRESET_CATALOGO", String(idPresetAtivo));
         nomePreset.value = preset.nome;
         renderizarOpcoes(preset.colunas);
+        carregarFiltrosPreset(preset.filtros || { generoIds: preset.generos || [] });
         botaoSalvar.textContent = "Salvar alterações";
         botaoExcluir.hidden = false;
         renderizarLista();
@@ -138,9 +179,14 @@
 
     function renderizarTabela() {
         var selecionadas = colunasSelecionadas();
+        var filtrosGenero = generosSelecionados();
+        var titulosFiltrados = filtrosGenero.length ? titulos.filter(function (titulo) {
+            var ids = String(titulo.genero || "").split("|").filter(Boolean).map(function (item) { return Number(item.split(":")[0]); });
+            return filtrosGenero.some(function (id) { return ids.indexOf(id) !== -1; });
+        }) : titulos;
         cabecalhoTabela.replaceChildren();
         corpoTabela.replaceChildren();
-        contadorTabela.textContent = titulos.length + (titulos.length === 1 ? " título" : " títulos");
+        contadorTabela.textContent = titulosFiltrados.length + (titulosFiltrados.length === 1 ? " título" : " títulos");
 
         if (selecionadas.length === 0) {
             var linhaVazia = document.createElement("tr");
@@ -162,7 +208,7 @@
         });
         cabecalhoTabela.appendChild(linhaCabecalho);
 
-        if (titulos.length === 0) {
+        if (titulosFiltrados.length === 0) {
             var linhaSemTitulos = document.createElement("tr");
             var celulaSemTitulos = document.createElement("td");
             celulaSemTitulos.colSpan = selecionadas.length;
@@ -172,7 +218,7 @@
             return;
         }
 
-        titulos.forEach(function (titulo) {
+        titulosFiltrados.forEach(function (titulo) {
             var linha = document.createElement("tr");
             selecionadas.forEach(function (chave) {
                 var celula = document.createElement("td");
@@ -198,10 +244,19 @@
     function carregarDados() {
         return Promise.all([
             requisicao(urlPresets()),
-            requisicao("/presets/titulos")
+            requisicao("/presets/titulos"),
+            requisicao("/presets/generos"),
+            requisicao("/dashboard/filtros")
         ]).then(function (resultados) {
             presets = resultados[0];
             titulos = resultados[1];
+            generosCatalogo = resultados[2];
+            anosCatalogo = resultados[3].anos;
+            anosCatalogo.forEach(function (ano) {
+                [anoInicio, anoFim].forEach(function (select) {
+                    var option = document.createElement("option"); option.value = ano; option.textContent = ano; select.appendChild(option);
+                });
+            });
 
             var presetAtivo = presets.find(function (preset) {
                 return Number(preset.idPreset) === idPresetAtivo;
@@ -215,6 +270,7 @@
                 sessionStorage.removeItem("ID_PRESET_CATALOGO");
                 nomePreset.value = "";
                 renderizarOpcoes([]);
+                carregarFiltrosPreset({ generoIds: [] });
                 botaoSalvar.textContent = "Criar preset";
                 botaoExcluir.hidden = true;
                 renderizarLista();
@@ -227,6 +283,7 @@
             presets = [];
             renderizarLista();
             renderizarOpcoes([]);
+            carregarFiltrosPreset({ generoIds: [] });
             renderizarTabela();
         });
     }
@@ -237,6 +294,7 @@
         sessionStorage.removeItem("ID_PRESET_CATALOGO");
         nomePreset.value = "";
         renderizarOpcoes([]);
+        carregarFiltrosPreset({ generoIds: [] });
         botaoSalvar.textContent = "Criar preset";
         botaoExcluir.hidden = true;
         renderizarLista();
@@ -248,6 +306,7 @@
     formulario.addEventListener("submit", function (evento) {
         evento.preventDefault();
         var selecionadas = colunasSelecionadas();
+        var generos = generosSelecionados();
         if (selecionadas.length === 0) {
             mostrarMensagem("Selecione pelo menos uma coluna.", true);
             return;
@@ -257,7 +316,7 @@
         requisicao(idPresetEditor ? urlPreset(idPresetEditor) : urlPresets(), {
             method: idPresetEditor ? "PUT" : "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nome: nomePreset.value, colunas: selecionadas })
+            body: JSON.stringify({ nome: nomePreset.value, colunas: selecionadas, generos: generos, filtros: obterFiltrosPreset() })
         }).then(function (resultado) {
             idPresetEditor = Number(resultado.idPreset);
             idPresetAtivo = idPresetEditor;

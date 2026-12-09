@@ -16,6 +16,10 @@ router.get("/titulos", function (req, res) {
     presetController.listarTitulos(req, res);
 });
 
+router.get("/generos", function (req, res) {
+    presetController.listarGeneros(req, res);
+});
+
 router.get("/usuario/:idUsuario", validarDonoPreset, function (req, res) {
     presetController.listar(req, res);
 });
