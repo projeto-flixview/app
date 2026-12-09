@@ -89,19 +89,9 @@
             return { codigo: codigo, nome: nomeQuadrante(codigo), titulos: dados.quadrantes.pontos.filter(function (ponto) { return ponto.codigoQuadrante === codigo; }) };
         });
         var primeiroGraficoDashboard = canvasId === "graficoDispersao";
-        var rotulosCompactos = primeiroGraficoDashboard ? grupos.map(function (grupo) {
-            var altaPopularidade = grupo.codigo.indexOf("POPULAR_") === 0;
-            var altaAvaliacao = grupo.codigo.endsWith("BEM_AVALIADO");
-            return [altaPopularidade ? "Alta" : "Baixa", "populari-", "dade", altaAvaliacao ? "e alta" : "e baixa", "avaliação"];
-        }) : null;
-        var rotulos = grupos.map(function (grupo) {
-            if (!primeiroGraficoDashboard) return grupo.nome.replace(" e ", "\ne ");
-            var altaPopularidade = grupo.codigo.indexOf("POPULAR_") === 0;
-            var altaAvaliacao = grupo.codigo.endsWith("BEM_AVALIADO");
-            return [altaPopularidade ? "Alta" : "Baixa", "popularidade", altaAvaliacao ? "e alta" : "e baixa", "avaliação"];
-        });
+        var rotulos = grupos.map(function (grupo) { return grupo.nome.replace(" e ", "\ne "); });
         var ticksEixoX = primeiroGraficoDashboard
-            ? { color: function (context) { return coresQuadrantes[codigos[context.index]] || "#ddd"; }, align: "center", crossAlign: "center", padding: 8, maxRotation: 0, minRotation: 0, autoSkip: false, font: { size: 12 }, callback: function (valor, indice) { return canvas.clientWidth < 400 ? rotulosCompactos[indice] : rotulos[indice]; } }
+            ? { display: false }
             : { color: "#ddd", maxRotation: 0, minRotation: 0, autoSkip: false };
         return new Chart(canvas, {
             type: "bar",
@@ -115,7 +105,6 @@
             }] },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                layout: primeiroGraficoDashboard ? { padding: { bottom: 8 } } : undefined,
                 plugins: {
                     legend: { display: false },
                     tooltip: { callbacks: { label: function (context) {
@@ -131,7 +120,7 @@
                     } } }
                 },
                 scales: {
-                    x: { title: { display: true, text: "Classificação", color: "#ddd", padding: primeiroGraficoDashboard ? { top: 8 } : undefined }, ticks: ticksEixoX, grid: { display: false } },
+                    x: { title: { display: true, text: "Classificação", color: "#ddd", display: !primeiroGraficoDashboard }, ticks: ticksEixoX, grid: { display: false } },
                     y: { beginAtZero: true, title: { display: true, text: "Quantidade de títulos", color: "#ddd" }, ticks: { color: "#bbb", precision: 0 }, grid: { color: "rgba(255,255,255,.1)" } }
                 }
             }
