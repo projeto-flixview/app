@@ -9,8 +9,7 @@ var colunasPermitidas = [
     "votos",
     "sinopse"
 ];
-var presetModel = require("../models/presetModel");
-
+var tiposPermitidos = ["genero", "ano", "popularidade", "avaliacao", "combinado", "colunas"];
 function inteiroPositivo(valor) {
     var texto = String(valor || "");
     if (!/^\d+$/.test(texto)) {
@@ -24,6 +23,9 @@ function inteiroPositivo(valor) {
 function validarPreset(dados) {
     var nome = typeof dados.nome === "string" ? dados.nome.trim() : "";
     var colunas = dados.colunas;
+    var tipo = dados.tipo === undefined ? "combinado" : dados.tipo;
+
+    if (tiposPermitidos.indexOf(tipo) === -1) return { erro: "Selecione um tipo de preset válido." };
 
     if (!nome || nome.length > 100) {
         return { erro: "Informe um nome com até 100 caracteres." };
@@ -67,7 +69,19 @@ function validarPreset(dados) {
         }
     });
     if (filtrosValidados.erro) return { erro: filtrosValidados.erro };
-    return { nome: nome, colunas: unicas, generos: generos.map(Number), filtros: filtrosValidados };
+    if ((tipo === "genero" || tipo === "combinado") && generos.length) {
+        // Os IDs dos gêneros são validados contra o catálogo no fluxo de gravação.
+    } else if (tipo === "genero" && !generos.length) {
+        return { erro: "Selecione ao menos um gênero para este preset." };
+    }
+    var filtroAtivo = generos.length > 0 || camposNumericos.some(function (campo) { return filtrosValidados[campo] !== null; });
+    if (tipo !== "colunas" && !filtroAtivo) return { erro: "Configure ao menos um filtro para este preset." };
+    if ((tipo === "ano" && !filtrosValidados.anoInicio && !filtrosValidados.anoFim) ||
+        (tipo === "avaliacao" && filtrosValidados.avaliacaoMin === null && filtrosValidados.avaliacaoMax === null) ||
+        (tipo === "popularidade" && filtrosValidados.popularidadeMin === null && filtrosValidados.popularidadeMax === null)) {
+        return { erro: "Preencha ao menos um campo do tipo de preset escolhido." };
+    }
+    return { nome: nome, tipo: tipo, colunas: unicas, generos: generos.map(Number), filtros: filtrosValidados };
 }
 
 function validarGeneros(generos) {
@@ -101,6 +115,7 @@ function listar(req, res) {
                 presets.forEach(function (preset) {
                     var filtros = JSON.parse(preset.colunas);
                     preset.generos = filtros && !Array.isArray(filtros) && Array.isArray(filtros.generos) ? filtros.generos : [];
+                    preset.tipo = filtros && !Array.isArray(filtros) && tiposPermitidos.indexOf(filtros.tipo) !== -1 ? filtros.tipo : null;
                     preset.filtros = filtros && !Array.isArray(filtros) && filtros.filtros ? filtros.filtros : { generoIds: preset.generos, anoInicio: null, anoFim: null, avaliacaoMin: null, avaliacaoMax: null, popularidadeMin: null, popularidadeMax: null };
                     preset.colunas = Array.isArray(filtros) ? filtros : (Array.isArray(filtros.colunas) ? filtros.colunas : []);
                 });
@@ -124,9 +139,9 @@ function salvar(req, res, atualizar) {
         return res.status(400).json({ erro: preset.erro });
     }
 
-    validarGeneros(preset.generos).then(function (validos) {
+    return validarGeneros(preset.generos).then(function (validos) {
     if (!validos) return res.status(400).json({ erro: "Selecione apenas gêneros existentes no catálogo." });
-    var dadosPersistidos = { colunas: preset.colunas, generos: preset.generos, filtros: preset.filtros };
+    var dadosPersistidos = { tipo: preset.tipo, colunas: preset.colunas, generos: preset.generos, filtros: preset.filtros };
     var operacao = atualizar
         ? presetModel.buscarPorId(idUsuario, idPreset).then(function (existentes) {
             if (existentes.length === 0) {
@@ -159,11 +174,11 @@ function salvar(req, res, atualizar) {
 }
 
 function cadastrar(req, res) {
-    salvar(req, res, false);
+    return salvar(req, res, false);
 }
 
 function atualizar(req, res) {
-    salvar(req, res, true);
+    return salvar(req, res, true);
 }
 
 function deletar(req, res) {

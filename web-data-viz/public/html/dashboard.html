@@ -18,7 +18,7 @@
         <section class="dashboard-filtros" aria-labelledby="filtrosTitle">
             <div class="filtros-heading"><h2 id="filtrosTitle">Filtros</h2><button type="button" id="limparFiltros" class="botao-secundario">Limpar filtros</button></div>
             <div class="filtros-grid">
-                <label>Gêneros<select id="filtroGenero" multiple size="4" aria-describedby="ajudaFiltroGenero"><option value="">Todos</option></select></label>
+                <label>Gênero<select id="filtroGenero"><option value="">Todos</option></select></label>
                 <label>Ano inicial<select id="filtroAnoInicio"><option value="">Todos</option></select></label>
                 <label>Ano final<select id="filtroAnoFim"><option value="">Todos</option></select></label>
                 <label>Nota mínima<input id="filtroNotaMin" type="number" min="0" max="10" step="0.1" placeholder="0"></label>
@@ -26,7 +26,6 @@
                 <label>Popularidade mínima<input id="filtroPopularidadeMin" type="number" min="0" step="0.1" placeholder="Sem mínimo"></label>
                 <label>Popularidade máxima<input id="filtroPopularidadeMax" type="number" min="0" step="0.1" placeholder="Sem máximo"></label>
             </div>
-            <p id="ajudaFiltroGenero" class="filtro-ajuda">Use Ctrl ou Command para selecionar mais de um gênero.</p>
             <p id="presetAtivo" class="dashboard-status" hidden></p>
             <p id="estadoDashboard" class="dashboard-status" role="status" aria-live="polite">Carregando dados do catálogo…</p>
             <p id="erroDashboard" class="dashboard-error" role="alert" hidden></p>
@@ -177,36 +176,44 @@
         <section class="dashboard-container dashboard-view preset-container" data-dashboard-view="presets" aria-labelledby="presetsTitle" hidden>
             <header class="preset-header">
                 <p class="preset-eyebrow">CATÁLOGO</p>
-                <h1 id="presetsTitle">PRESETS DE ANÁLISE</h1>
-                <p>Salve filtros do catálogo e aplique o recorte à Dashboard.</p>
+                <h1 id="presetsTitle">PRESETS</h1>
+                <p>Escolha o tipo de recorte que deseja salvar.</p>
             </header>
 
-            <section class="preset-saved" aria-labelledby="savedPresetsTitle">
-                <div class="saved-header">
-                    <h2 id="savedPresetsTitle">Presets salvos</h2>
-                    <button id="newPreset" type="button">Criar novo preset</button>
-                </div>
-                <p id="savedPresetsEmpty" hidden>Você ainda não salvou nenhum preset.</p>
-                <ul id="savedPresetsList" class="saved-presets-list"></ul>
+            <section id="presetTypePicker" class="preset-type-picker" aria-label="Tipo de preset" hidden>
+                <button type="button" data-preset-type="genero"><strong>Gênero</strong><span>Filtre por um ou mais gêneros do catálogo.</span></button>
+                <button type="button" data-preset-type="ano"><strong>Ano de lançamento</strong><span>Defina uma faixa de anos.</span></button>
+                <button type="button" data-preset-type="popularidade"><strong>Popularidade</strong><span>Defina limites de popularidade.</span></button>
+                <button type="button" data-preset-type="avaliacao"><strong>Avaliação</strong><span>Defina uma faixa de notas.</span></button>
+                <button type="button" data-preset-type="combinado"><strong>Filtros combinados</strong><span>Combine os filtros analíticos disponíveis.</span></button>
+                <button type="button" data-preset-type="colunas"><strong>Colunas da tabela</strong><span>Personalize as colunas da prévia do catálogo.</span></button>
             </section>
 
+            <section id="presetWorkspace" hidden>
+                <button id="backToPresetTypes" class="botao-secundario" type="button">Voltar aos tipos</button>
+                <section class="preset-saved" aria-labelledby="savedPresetsTitle">
+                    <div class="saved-header"><h2 id="savedPresetsTitle">Presets salvos</h2></div>
+                    <p id="savedPresetsEmpty" hidden>Você ainda não salvou nenhum preset.</p>
+                    <ul id="savedPresetsList" class="saved-presets-list"></ul>
+                </section>
+
             <form id="presetForm" class="preset-form">
+                <p id="presetTypeTitle" class="preset-type-title"></p>
                 <label for="presetName">Nome do preset</label>
                 <input id="presetName" name="nome" type="text" maxlength="100" placeholder="Ex.: Filmes para analisar" required>
 
-                <fieldset>
-                    <legend>Filtros analíticos</legend>
-                    <label>Gêneros do catálogo<select id="presetGenres" multiple size="6" aria-describedby="presetGenreHelp"></select></label>
-                    <small id="presetGenreHelp">Use Ctrl ou Command para selecionar vários gêneros.</small>
-                    <label>Ano inicial<select id="presetYearStart"><option value="">Sem limite</option></select></label>
-                    <label>Ano final<select id="presetYearEnd"><option value="">Sem limite</option></select></label>
-                    <label>Nota mínima<input id="presetRatingMin" type="number" min="0" max="10" step="0.1"></label>
-                    <label>Nota máxima<input id="presetRatingMax" type="number" min="0" max="10" step="0.1"></label>
-                    <label>Popularidade mínima<input id="presetPopularityMin" type="number" min="0" step="0.1"></label>
-                    <label>Popularidade máxima<input id="presetPopularityMax" type="number" min="0" step="0.1"></label>
+                <fieldset id="presetFilterFields" class="preset-fields">
+                    <legend>Filtros</legend>
+                    <label data-filter-field="genero">Gênero(s)<select id="presetGenres" multiple size="6"></select></label>
+                    <small data-filter-field="genero">Use Ctrl ou Command para combinar gêneros.</small>
+                    <label data-filter-field="ano">Ano inicial<select id="presetYearStart"><option value="">Sem limite</option></select></label>
+                    <label data-filter-field="ano">Ano final<select id="presetYearEnd"><option value="">Sem limite</option></select></label>
+                    <label data-filter-field="avaliacao">Nota mínima<input id="presetRatingMin" type="number" min="0" max="10" step="0.1"></label>
+                    <label data-filter-field="avaliacao">Nota máxima<input id="presetRatingMax" type="number" min="0" max="10" step="0.1"></label>
+                    <label data-filter-field="popularidade">Popularidade mínima<input id="presetPopularityMin" type="number" min="0" step="0.1"></label>
+                    <label data-filter-field="popularidade">Popularidade máxima<input id="presetPopularityMax" type="number" min="0" step="0.1"></label>
                 </fieldset>
-
-                <fieldset>
+                <fieldset class="preset-fields" data-field-type="colunas">
                     <legend>Colunas da tabela</legend>
                     <div class="preset-columns" id="presetColumns"></div>
                 </fieldset>
@@ -230,6 +237,7 @@
                         <tbody id="presetTableBody"></tbody>
                     </table>
                 </div>
+            </section>
             </section>
         </section>
     </main>
