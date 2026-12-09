@@ -2174,8 +2174,35 @@ body.pagina-presets .dashboard-sidebar .menu-presets .menu-icon {
     }
 }
 
-/* O Gráfico 1 reserva altura para os rótulos multilinha do eixo X. */
-body.pagina-dashboard .grafico-quadrantes-wrap {
-    height: clamp(320px, 40vh, 400px);
-    margin-bottom: 4px;
+/* Legenda textual do Gráfico 1; combina as cores das barras e quebra nas larguras menores. */
+body.pagina-dashboard .legenda-quadrantes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 22px;
+    margin: 14px 0 2px;
+    padding: 0;
+    color: #d0d0d0;
+    list-style: none;
 }
+body.pagina-dashboard .legenda-quadrantes li {
+    display: flex;
+    flex: 1 1 190px;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 9px;
+    color: #d0d0d0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+body.pagina-dashboard .legenda-quadrantes-cor {
+    flex: 0 0 10px;
+    width: 10px;
+    height: 10px;
+    margin-top: 4px;
+    border-radius: 2px;
+}
+body.pagina-dashboard .legenda-quadrantes-cor.verde { background: #2ecc71; }
+body.pagina-dashboard .legenda-quadrantes-cor.amarelo { background: #f1c40f; }
+body.pagina-dashboard .legenda-quadrantes-cor.azul { background: #3498db; }
+body.pagina-dashboard .legenda-quadrantes-cor.vermelho { background: #E50914; }
