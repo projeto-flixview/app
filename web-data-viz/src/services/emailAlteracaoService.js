@@ -20,29 +20,46 @@ async function solicitar(idUsuario, emailNovo) {
     if (typeof emailNovo !== "string") throw erro("Informe um novo e-mail válido.", 400);
     emailNovo = emailNovo.trim().toLowerCase();
     if (emailNovo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNovo)) throw erro("Informe um novo e-mail válido.", 400);
-    emailService.obterUrlRetornoAutorizacaoEmail("autorizado");
+    try {
+        emailService.validarConfiguracaoAutorizacaoEmail();
+    } catch (configErro) {
+        if (/APP_BASE_URL/.test(configErro.message)) throw erro("A URL da aplicação está configurada incorretamente para enviar o link.", 500);
+        console.error("Configuração SMTP indisponível para autorização de alteração de e-mail. Código:", configErro.code || "CONFIG_INVALIDA");
+        throw erro("O serviço de e-mail está indisponível. Verifique a configuração SMTP e tente novamente.", 503);
+    }
 
     var token = crypto.randomBytes(32).toString("hex");
     var inicio = await emailAlteracaoModel.iniciar(idUsuario, emailNovo, hash(token));
     if (inicio.tipo === "igual") throw erro("O novo e-mail é igual ao atual.", 400);
     if (inicio.tipo === "duplicado") throw erro("Este e-mail já está cadastrado.", 409);
-    if (inicio.tipo === "limite") throw erro("Aguarde cinco minutos antes de solicitar outra alteração.", 429);
+    if (inicio.tipo === "limite") throw erro("Aguarde " + inicio.segundosRestantes + " segundos antes de solicitar outra alteração.", 429, { segundosRestantes: inicio.segundosRestantes });
     if (inicio.tipo === "nao-encontrado") throw erro("Usuário não encontrado.", 404);
+    if (inicio.tipo === "pendente") {
+        if (!inicio.mesmoEmail) throw erro("Já existe uma solicitação pendente para esta conta. Conclua-a ou aguarde a expiração antes de iniciar outra.", 409, { solicitacaoPendente: true });
+        return { mensagem: "Já existe uma solicitação para este endereço. Use o link de reenvio se ainda não o recebeu.", solicitacaoPendente: true };
+    }
 
     try {
         await emailService.enviarAutorizacaoEmail(inicio.usuario, token);
     } catch (envioErro) {
-        if (/APP_BASE_URL/.test(envioErro.message)) throw erro(envioErro.message, 500);
-        console.error("Falha ao enviar autorização de alteração de e-mail:", envioErro.message);
-        throw erro("Não foi possível enviar o link ao e-mail atual. Tente novamente mais tarde.", 503);
+        try { await emailAlteracaoModel.invalidarEnvioFalho(idUsuario, inicio.idAlteracao); }
+        catch (cancelamentoErro) { console.error("Não foi possível invalidar uma solicitação cujo envio falhou. Código:", cancelamentoErro.code || "DB_ERROR"); }
+        console.error("Falha SMTP ao enviar autorização de alteração de e-mail. Código:", envioErro.code || "SMTP_ERROR");
+        throw erro("Não foi possível enviar o link ao e-mail atual. A solicitação que falhou foi encerrada; verifique o SMTP e tente novamente.", 503);
     }
-    return "Enviamos um link de autorização para o e-mail atualmente cadastrado. O endereço só será alterado após a confirmação do código.";
+    return { mensagem: "Enviamos um link de autorização para o e-mail atualmente cadastrado. O endereço só será alterado após a confirmação do código.", solicitacaoPendente: true };
 }
 
 async function reenviarLink(idUsuario) {
-    emailService.obterUrlRetornoAutorizacaoEmail("autorizado");
+    try { emailService.validarConfiguracaoAutorizacaoEmail(); }
+    catch (configErro) {
+        if (/APP_BASE_URL/.test(configErro.message)) throw erro("A URL da aplicação está configurada incorretamente para enviar o link.", 500);
+        console.error("Configuração SMTP indisponível para reenvio da autorização. Código:", configErro.code || "CONFIG_INVALIDA");
+        throw erro("O serviço de e-mail está indisponível. Verifique a configuração SMTP e tente novamente.", 503);
+    }
     var token = crypto.randomBytes(32).toString("hex");
-    var resultado = await emailAlteracaoModel.reenviarAutorizacao(idUsuario, hash(token));
+    var hashNovo = hash(token);
+    var resultado = await emailAlteracaoModel.reenviarAutorizacao(idUsuario, hashNovo);
     if (resultado.tipo === "ausente") {
         throw erro("N\u00e3o h\u00e1 uma solicita\u00e7\u00e3o v\u00e1lida aguardando autoriza\u00e7\u00e3o para reenviar o link.", 400);
     }
@@ -52,8 +69,15 @@ async function reenviarLink(idUsuario) {
     try {
         await emailService.enviarAutorizacaoEmail({ nome: resultado.solicitacao.nome, email: resultado.solicitacao.emailAtual }, token);
     } catch (envioErro) {
-        if (/APP_BASE_URL/.test(envioErro.message)) throw erro(envioErro.message, 500);
-        console.error("Falha ao reenviar link de autoriza\u00e7\u00e3o de e-mail:", envioErro.message);
+        try {
+            await emailAlteracaoModel.restaurarAutorizacaoFalhaEnvio(
+                idUsuario, resultado.solicitacao.idAlteracao, hashNovo, resultado.solicitacao.tokenAutorizacaoHash,
+                resultado.solicitacao.dataExpiracao, resultado.solicitacao.dataCriacao
+            );
+        } catch (restauracaoErro) {
+            console.error("Não foi possível restaurar o link anterior após falha de reenvio. Código:", restauracaoErro.code || "DB_ERROR");
+        }
+        console.error("Falha SMTP ao reenviar autorização de alteração de e-mail. Código:", envioErro.code || "SMTP_ERROR");
         throw erro("N\u00e3o foi poss\u00edvel reenviar o link ao e-mail atual. Tente novamente mais tarde.", 503);
     }
     return {

@@ -57,6 +57,11 @@ function obterUrlRetornoAutorizacaoEmail(estado) {
     return obterBaseAplicacao() + "/html/area-usuario.html?emailStatus=" + encodeURIComponent(estadoSeguro);
 }
 
+function validarConfiguracaoAutorizacaoEmail() {
+    obterTransporte();
+    obterBaseAplicacao();
+}
+
 async function enviarRecuperacao(usuario, token) {
     // Valida SMTP e APP_BASE_URL antes de montar o link para reportar a chave ausente.
     var transporteAtivo = obterTransporte();
@@ -101,5 +106,6 @@ module.exports = {
     enviarRecuperacao: enviarRecuperacao,
     enviarAutorizacaoEmail: enviarAutorizacaoEmail,
     enviarCodigoAlteracaoEmail: enviarCodigoAlteracaoEmail,
-    obterUrlRetornoAutorizacaoEmail: obterUrlRetornoAutorizacaoEmail
+    obterUrlRetornoAutorizacaoEmail: obterUrlRetornoAutorizacaoEmail,
+    validarConfiguracaoAutorizacaoEmail: validarConfiguracaoAutorizacaoEmail
 };
