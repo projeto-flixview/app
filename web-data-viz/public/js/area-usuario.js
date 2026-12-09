@@ -46,8 +46,8 @@
         window.location.href = "./login-cadastro.html";
     }
 
-    function mostrarErroAutenticacao(erro) {
-        alert(erro.message + " Faça login novamente.");
+    async function mostrarErroAutenticacao(erro) {
+        await window.FlixViewFeedback.toast(erro.message + " Faça login novamente.", { tipo: "erro", duracao: 2200 });
         encerrarSessao();
     }
 
@@ -320,13 +320,17 @@
         }).catch(function (erro) { document.getElementById("mensagem-senha").textContent = erro.message; });
     });
 
-    document.getElementById("btn-excluir").addEventListener("click", function () {
-        if (!window.confirm("Tem certeza de que deseja excluir sua conta? Essa ação não pode ser desfeita.")) return;
+    document.getElementById("btn-excluir").addEventListener("click", async function () {
+        var confirmou = await window.FlixViewFeedback.askConfirmation({
+            titulo: "Excluir conta",
+            mensagem: "Tem certeza de que deseja excluir sua conta? Essa ação não pode ser desfeita.",
+            confirmarTexto: "Excluir conta"
+        });
+        if (!confirmou) return;
         request("/usuarios/me", { method: "DELETE" }).then(function () {
             sessionStorage.clear();
-            alert("Conta excluída.");
-            window.location.href = "./index.html";
-        }).catch(function (erro) { alert(erro.message); });
+            window.FlixViewFeedback.toast("Conta excluída.", { tipo: "sucesso", duracao: 1800 }).then(function () { window.location.href = "./index.html"; });
+        }).catch(function (erro) { window.FlixViewFeedback.toast(erro.message, { tipo: "erro" }); });
     });
 
     var autorizacaoEmailConcluida = tokenAutorizacaoEmail

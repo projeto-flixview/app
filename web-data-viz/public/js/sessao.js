@@ -22,8 +22,9 @@ function obterCodigoAcesso() {
 
 function validarAcessoAreaUsuario() {
     if (!validarSessao()) {
-        alert("Acesso restrito. Você precisa estar logado para acessar esta área.");
-        window.location.href = "login-cadastro.html";
+        window.FlixViewFeedback.toast("Acesso restrito. Você precisa estar logado para acessar esta área.", { tipo: "aviso", duracao: 2200 }).then(function () {
+            window.location.href = "login-cadastro.html";
+        });
         return false;
     }
 
@@ -44,7 +45,7 @@ async function validarAcessoBackEnd() {
         });
         if (!resposta.ok) {
             var dados = await resposta.json().catch(function () { return {}; });
-            alert(dados.mensagem || dados.erro || "Acesso negado pelo servidor.");
+            await window.FlixViewFeedback.toast(dados.mensagem || dados.erro || "Acesso negado pelo servidor.", { tipo: "erro", duracao: 2200 });
             window.location.href = "index.html";
             return false;
         }

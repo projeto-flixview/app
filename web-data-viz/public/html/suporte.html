@@ -12,12 +12,11 @@
     <link rel="stylesheet" href="../css/suporte.css">
     <link rel="stylesheet" href="../css/navbar.css">
     <link rel="stylesheet" href="../css/navbar-pages.css">
+    <link rel="stylesheet" href="../css/feedback.css">
 </head>
 
 <body>
-<<<<<<< HEAD
     <!-- Pagina em construção, em breve estará disponível para você. -->
-=======
     <header>
         <div class="banner">
             <h1 class="title-banner">SUPORTE</h1>
@@ -252,7 +251,7 @@
 
         function copiarEmail() {
             var email = "flixview@sptech.school";
-            navigator.clipboard.writeText(email).then(function () {
+            Promise.resolve().then(function () { return navigator.clipboard.writeText(email); }).then(function () {
                 var btn = document.getElementById("btnCopiarEmail");
                 var texto = document.getElementById("textoCopiar");
 
@@ -264,7 +263,16 @@
                     texto.textContent = "Copiar endereço de e-mail";
                 }, 3000);
             }).catch(function () {
-                prompt("Copie o e-mail abaixo:", "flixview@sptech.school");
+                window.FlixViewFeedback.requestInput({
+                    titulo: "Copiar endereço de e-mail",
+                    mensagem: "O navegador não permitiu copiar automaticamente. Copie o endereço abaixo.",
+                    label: "E-mail de suporte",
+                    value: "flixview@sptech.school",
+                    selecionarTexto: true,
+                    confirmarTexto: "Concluir",
+                    cancelarTexto: "Fechar",
+                    perigo: false
+                });
             });
         }
 
@@ -285,7 +293,7 @@
             });
         }
     </script>
->>>>>>> 203bf0d1d0ce7f13b0eeeca4c888080a5650312a
+    <script src="../js/feedback.js"></script>
 </body>
 
 </html>
