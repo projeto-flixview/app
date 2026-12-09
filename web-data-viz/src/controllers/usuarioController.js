@@ -3,6 +3,7 @@ var senhaService = require("../services/senhaService");
 var recuperacaoSenhaService = require("../services/recuperacaoSenhaService");
 var emailAlteracaoService = require("../services/emailAlteracaoService");
 var emailService = require("../services/emailService");
+var confirmacaoSenhaService = require("../services/confirmacaoSenhaService");
 var crypto = require("crypto");
 
 function segredoSessao() {
@@ -116,24 +117,47 @@ async function atualizarPerfil(req, res) {
 async function alterarSenha(req, res) {
     var idUsuario = obterUsuarioAutenticado(req, res);
     if (!idUsuario) return;
-    var atual = req.body && typeof req.body.senhaAtual === "string" ? req.body.senhaAtual : "";
-    var nova = req.body && typeof req.body.novaSenha === "string" ? req.body.novaSenha : "";
-    var confirmar = req.body && typeof req.body.confirmarSenha === "string" ? req.body.confirmarSenha : "";
-    if (!atual || !nova || !confirmar) return res.status(400).json({ erro: "Preencha todos os campos de senha." });
-    if (!senhaService.validarSenha(nova)) return res.status(400).json({ erro: "A nova senha deve ter de 5 a 50 caracteres, com maiúscula, minúscula, número e caractere especial." });
-    if (nova !== confirmar) return res.status(400).json({ erro: "A confirmação não corresponde à nova senha." });
     try {
-        var usuarios = await usuarioModel.obterSenha(idUsuario);
-        if (!usuarios.length) return res.status(404).json({ erro: "Usuário não encontrado." });
-        var senhaCorreta = usuarios[0].senha.indexOf("scrypt$") === 0
-            ? await senhaService.verificar(atual, usuarios[0].senha)
-            : atual === usuarios[0].senha;
-        if (!senhaCorreta) return res.status(400).json({ erro: "A senha atual está incorreta." });
-        await usuarioModel.atualizarSenha(idUsuario, await senhaService.gerarHash(nova));
-        return res.status(200).json({ mensagem: "Senha alterada com sucesso." });
+        var resultado = await confirmacaoSenhaService.solicitar(idUsuario,
+            req.body && req.body.senhaAtual, req.body && req.body.novaSenha, req.body && req.body.confirmarSenha);
+        return res.status(202).json(resultado);
     } catch (erro) {
-        console.error("Falha ao alterar senha:", erro);
-        return res.status(500).json({ erro: "Não foi possível alterar a senha." });
+        if (erro.status) {
+            var corpo = { erro: erro.message };
+            if (erro.segundosRestantes) corpo.segundosRestantes = erro.segundosRestantes;
+            return res.status(erro.status).json(corpo);
+        }
+        console.error("Falha ao solicitar confirmacao de alteracao de senha. Codigo:", erro.code || "ERROR");
+        return res.status(500).json({ erro: "Nao foi possivel solicitar a alteracao de senha." });
+    }
+}
+
+async function confirmarAlteracaoSenha(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        return res.status(200).json(await confirmacaoSenhaService.confirmar(idUsuario,
+            req.body && req.body.codigo, req.body && req.body.novaSenha, req.body && req.body.confirmarSenha));
+    } catch (erro) {
+        if (erro.status) return res.status(erro.status).json({ erro: erro.message });
+        console.error("Falha ao confirmar alteracao de senha. Codigo:", erro.code || "ERROR");
+        return res.status(500).json({ erro: "Nao foi possivel confirmar a alteracao de senha." });
+    }
+}
+
+async function reenviarCodigoAlteracaoSenha(req, res) {
+    var idUsuario = obterUsuarioAutenticado(req, res);
+    if (!idUsuario) return;
+    try {
+        return res.status(200).json(await confirmacaoSenhaService.reenviar(idUsuario));
+    } catch (erro) {
+        if (erro.status) {
+            var corpo = { erro: erro.message };
+            if (erro.segundosRestantes) corpo.segundosRestantes = erro.segundosRestantes;
+            return res.status(erro.status).json(corpo);
+        }
+        console.error("Falha ao reenviar confirmacao de alteracao de senha. Codigo:", erro.code || "ERROR");
+        return res.status(500).json({ erro: "Nao foi possivel reenviar o codigo de confirmacao." });
     }
 }
 
@@ -204,15 +228,33 @@ async function autorizarAlteracaoEmail(req, res) {
 }
 
 async function autorizarAlteracaoEmailPorLink(req, res) {
-    var estado = "autorizado";
     try {
         await emailAlteracaoService.autorizar(req.params.token);
+        return res.status(200).type("html").send(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autorização confirmada | FlixView</title>
+    <style>
+        *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#141414;color:#fff;font-family:Inter,Arial,sans-serif}.confirmacao{width:min(100%,620px);padding:36px;border:1px solid #383838;border-top:3px solid #e50914;border-radius:10px;background:#202020;text-align:center;box-shadow:0 18px 55px #0006}.confirmacao p{margin:0;color:#b3b3b3;font-size:17px;line-height:1.7}@media(max-width:520px){.confirmacao{padding:26px 20px}.confirmacao p{font-size:16px}}
+    </style>
+</head>
+<body><main class="confirmacao"><p>Autorização confirmada com sucesso! Você já pode fechar esta guia e voltar à Área de usuário. Atualize a página (F5) para informar o código de confirmação.</p></main></body>
+</html>`);
     } catch (erro) {
-        estado = erro.status === 400 ? "invalido" : "falha";
         if (!erro.status) console.error("Falha ao processar link de autorização de alteração de e-mail.");
+        var status = erro.status || 503;
+        var mensagem = erro.status === 400
+            ? "Este link de autorização é inválido, expirou ou já foi utilizado. Volte à Área de usuário para consultar a solicitação."
+            : "Não foi possível concluir a autorização agora. Volte à Área de usuário e tente novamente mais tarde.";
+        return res.status(status).type("html").send(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Autorização de e-mail | FlixView</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#141414;color:#fff;font-family:Inter,Arial,sans-serif}.confirmacao{width:min(100%,620px);padding:36px;border:1px solid #383838;border-top:3px solid #e50914;border-radius:10px;background:#202020;text-align:center}.confirmacao p{margin:0;color:#b3b3b3;font-size:17px;line-height:1.7}@media(max-width:520px){.confirmacao{padding:26px 20px}.confirmacao p{font-size:16px}}</style></head>
+<body><main class="confirmacao"><p>${mensagem}</p></main></body>
+</html>`);
     }
-    try { return res.redirect(303, emailService.obterUrlRetornoAutorizacaoEmail(estado)); }
-    catch (erroUrl) { return res.status(500).send("Não foi possível abrir a área de usuário. Verifique a configuração da URL pública da aplicação."); }
 }
 
 async function obterAlteracaoEmail(req, res) {
@@ -397,6 +439,8 @@ module.exports = {
     obterPerfil,
     atualizarPerfil,
     alterarSenha,
+    confirmarAlteracaoSenha,
+    reenviarCodigoAlteracaoSenha,
     excluirConta,
     solicitarAlteracaoEmail,
     reenviarLinkAlteracaoEmail,

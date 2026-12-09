@@ -175,7 +175,7 @@
                 prefixoFeedbackReenvioLink = "Novo link enviado! O anterior foi invalidado.";
                 tipoFeedbackReenvioLink = "sucesso";
                 mostrarFeedbackEmail(prefixoFeedbackReenvioLink + " Você poderá solicitar outro link em " + (dados.segundosParaReenvio || 60) + " segundos.", "sucesso");
-                window.FlixViewFeedback.toast("Link de autorização reenviado ao e-mail atual.", { tipo: "sucesso" });
+                window.FlixViewFeedback.toast("Link de autorização reenviado ao e-mail atual.");
                 document.getElementById("reenvio-link-email").hidden = false;
                 iniciarCooldownLink(dados.segundosParaReenvio || 60);
             })
@@ -302,6 +302,35 @@
             .catch(function (erro) { mostrarFeedbackEmail(erro.message, "erro"); });
     });
 
+    var fimCooldownSenha = 0;
+    var contadorCooldownSenha;
+    var reenviandoCodigoSenha = false;
+    var senhaConfirmacaoAtiva = false;
+    function atualizarControleReenvioSenha() {
+        var botao = document.getElementById("btn-reenviar-codigo-senha");
+        var segundos = Math.max(0, Math.ceil((fimCooldownSenha - Date.now()) / 1000));
+        var bloqueado = reenviandoCodigoSenha || segundos > 0;
+        botao.disabled = bloqueado;
+        botao.classList.toggle("desabilitado", bloqueado);
+        document.getElementById("status-reenvio-senha").textContent = reenviandoCodigoSenha ? "Enviando código..." : segundos ? "Você poderá solicitar outro código em " + segundos + " segundos." : "";
+    }
+    function iniciarCooldownSenha(segundos) {
+        fimCooldownSenha = Date.now() + Number(segundos || 60) * 1000;
+        clearInterval(contadorCooldownSenha);
+        contadorCooldownSenha = setInterval(function () {
+            atualizarControleReenvioSenha();
+            if (Date.now() >= fimCooldownSenha) clearInterval(contadorCooldownSenha);
+        }, 1000);
+        atualizarControleReenvioSenha();
+    }
+    function limparConfirmacaoSenha() {
+        clearInterval(contadorCooldownSenha);
+        fimCooldownSenha = 0;
+        senhaConfirmacaoAtiva = false;
+        document.querySelector("#form-senha button[type=submit]").textContent = "Atualizar senha";
+        document.getElementById("confirmacao-senha").hidden = true;
+        document.getElementById("codigo-senha").value = "";
+    }
     document.getElementById("btn-mudar-senha").addEventListener("click", function () {
         document.getElementById("form-senha").hidden = false;
         document.getElementById("btn-mudar-senha").hidden = true;
@@ -310,6 +339,7 @@
 
     document.getElementById("btn-cancelar-senha").addEventListener("click", function () {
         document.getElementById("form-senha").reset();
+        limparConfirmacaoSenha();
         document.getElementById("form-senha").hidden = true;
         document.getElementById("btn-mudar-senha").hidden = false;
         document.getElementById("mensagem-senha").textContent = "";
@@ -318,20 +348,66 @@
     document.getElementById("form-senha").addEventListener("submit", function (evento) {
         evento.preventDefault();
         var senha = document.getElementById("senha-nova").value;
-        if (senha !== document.getElementById("senha-confirmar").value) {
+        var confirmar = document.getElementById("senha-confirmar").value;
+        if (senha !== confirmar) {
             document.getElementById("mensagem-senha").textContent = "A confirmação não corresponde à nova senha.";
             return;
         }
-        request("/usuarios/me/senha", { method: "POST", body: JSON.stringify({
-            senhaAtual: document.getElementById("senha-atual").value,
+        var mensagem = document.getElementById("mensagem-senha");
+        if (!senhaConfirmacaoAtiva) {
+            request("/usuarios/me/senha", { method: "POST", body: JSON.stringify({
+                senhaAtual: document.getElementById("senha-atual").value,
+                novaSenha: senha,
+                confirmarSenha: confirmar
+            }) }).then(function (dados) {
+                senhaConfirmacaoAtiva = true;
+                document.querySelector("#form-senha button[type=submit]").textContent = "Confirmar código";
+                document.getElementById("confirmacao-senha").hidden = false;
+                mensagem.classList.remove("erro");
+                mensagem.classList.add("sucesso");
+                mensagem.textContent = dados.mensagem;
+                document.getElementById("codigo-senha").focus();
+                iniciarCooldownSenha(dados.segundosParaReenvio || 60);
+            }).catch(function (erro) {
+                mensagem.classList.remove("sucesso");
+                mensagem.classList.add("erro");
+                mensagem.textContent = erro.message;
+            });
+            return;
+        }
+        request("/usuarios/me/senha/confirmar", { method: "POST", body: JSON.stringify({
+            codigo: document.getElementById("codigo-senha").value.trim(),
             novaSenha: senha,
-            confirmarSenha: document.getElementById("senha-confirmar").value
+            confirmarSenha: confirmar
         }) }).then(function (dados) {
-            document.getElementById("mensagem-senha").textContent = dados.mensagem;
+            mensagem.classList.remove("erro");
+            mensagem.classList.add("sucesso");
+            mensagem.textContent = dados.mensagem;
             document.getElementById("form-senha").reset();
+            limparConfirmacaoSenha();
             document.getElementById("form-senha").hidden = true;
             document.getElementById("btn-mudar-senha").hidden = false;
-        }).catch(function (erro) { document.getElementById("mensagem-senha").textContent = erro.message; });
+        }).catch(function (erro) {
+            mensagem.classList.remove("sucesso");
+            mensagem.classList.add("erro");
+            mensagem.textContent = erro.message;
+        });
+    });
+
+    document.getElementById("btn-reenviar-codigo-senha").addEventListener("click", function () {
+        if (reenviandoCodigoSenha || Date.now() < fimCooldownSenha) return;
+        reenviandoCodigoSenha = true;
+        atualizarControleReenvioSenha();
+        request("/usuarios/me/senha/reenviar-codigo", { method: "POST", body: JSON.stringify({}) }).then(function (dados) {
+            document.getElementById("mensagem-senha").textContent = dados.mensagem;
+            iniciarCooldownSenha(dados.segundosParaReenvio || 60);
+        }).catch(function (erro) {
+            document.getElementById("mensagem-senha").textContent = erro.message;
+            if (erro.dados && erro.dados.segundosRestantes) iniciarCooldownSenha(erro.dados.segundosRestantes);
+        }).finally(function () {
+            reenviandoCodigoSenha = false;
+            atualizarControleReenvioSenha();
+        });
     });
 
     document.getElementById("btn-excluir").addEventListener("click", async function () {

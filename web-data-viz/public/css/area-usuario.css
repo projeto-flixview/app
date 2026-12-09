@@ -67,6 +67,7 @@ h2{margin:0;font-size:21px;font-weight:500}
 .link-reenvio-email.desabilitado{opacity:.55;pointer-events:none;text-decoration:none;cursor:not-allowed}
 .status-reenvio-email{color:var(--cinza-claro);font-size:13px;min-height:18px}
 .mensagem.sucesso{color:#46d369}
+#feedback-email.mensagem.sucesso{color:var(--cinza-claro)}
 .mensagem.erro{color:#ff6b72}
 .esqueci-senha{display:inline-block;margin:0 0 20px;color:var(--cinza-claro);font-size:14px;text-decoration:underline}
 .esqueci-senha:hover{color:#fff}

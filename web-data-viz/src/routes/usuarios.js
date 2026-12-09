@@ -30,6 +30,8 @@ router.post("/validar-token-recuperacao", function (req, res) {
 router.get("/me", usuarioController.obterPerfil);
 router.patch("/me", usuarioController.atualizarPerfil);
 router.post("/me/senha", usuarioController.alterarSenha);
+router.post("/me/senha/confirmar", usuarioController.confirmarAlteracaoSenha);
+router.post("/me/senha/reenviar-codigo", usuarioController.reenviarCodigoAlteracaoSenha);
 router.delete("/me", usuarioController.excluirConta);
 router.post("/me/email", usuarioController.solicitarAlteracaoEmail);
 router.post("/me/email/reenviar-link", usuarioController.reenviarLinkAlteracaoEmail);

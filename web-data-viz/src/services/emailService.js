@@ -102,10 +102,23 @@ async function enviarCodigoAlteracaoEmail(usuario, codigo) {
     });
 }
 
+async function enviarCodigoConfirmacaoSenha(usuario, codigo) {
+    var transporteAtivo = obterTransporte();
+    var nome = escaparHtml(usuario.nome || "");
+    await transporteAtivo.sendMail({
+        from: process.env.SMTP_FROM,
+        to: usuario.email,
+        subject: "Confirmacao de alteracao de senha | FlixView",
+        text: "Ola" + (usuario.nome ? " " + usuario.nome : "") + ",\n\nSeu codigo para confirmar a alteracao da senha e " + codigo + ". Ele expira em 10 minutos e pode ser usado uma unica vez. Se nao solicitou esta alteracao, ignore esta mensagem.",
+        html: "<div style=\"font-family:Arial,sans-serif;color:#222;max-width:600px;margin:auto\"><h1>Confirme sua nova senha</h1><p>Ola " + nome + ",</p><p>Use este codigo para concluir a alteracao da senha da sua conta FlixView:</p><p style=\"font-size:28px;font-weight:bold;letter-spacing:6px;color:#e50914\">" + codigo + "</p><p>O codigo expira em 10 minutos e pode ser usado uma unica vez.</p><p>Se nao solicitou esta alteracao, ignore esta mensagem.</p></div>"
+    });
+}
+
 module.exports = {
     enviarRecuperacao: enviarRecuperacao,
     enviarAutorizacaoEmail: enviarAutorizacaoEmail,
     enviarCodigoAlteracaoEmail: enviarCodigoAlteracaoEmail,
+    enviarCodigoConfirmacaoSenha: enviarCodigoConfirmacaoSenha,
     obterUrlRetornoAutorizacaoEmail: obterUrlRetornoAutorizacaoEmail,
     validarConfiguracaoAutorizacaoEmail: validarConfiguracaoAutorizacaoEmail
 };

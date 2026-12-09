@@ -84,6 +84,11 @@
                     <div class="campo"><label for="senha-atual">Senha atual</label><input id="senha-atual" type="password" autocomplete="current-password" required></div>
                     <div class="campo"><label for="senha-nova">Nova senha</label><input id="senha-nova" type="password" minlength="5" maxlength="50" autocomplete="new-password" required></div>
                     <div class="campo"><label for="senha-confirmar">Confirmar nova senha</label><input id="senha-confirmar" type="password" minlength="5" maxlength="50" autocomplete="new-password" required></div>
+                    <div id="confirmacao-senha" class="confirmacao-email" hidden>
+                        <p class="descricao-email">Enviamos um código ao e-mail cadastrado. Informe-o para concluir a alteração da senha.</p>
+                        <div class="campo"><label for="codigo-senha">Código de confirmação</label><input id="codigo-senha" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="status-reenvio-senha"></div>
+                        <div class="reenvio-codigo-email"><button class="link-reenvio-email" id="btn-reenviar-codigo-senha" type="button">Reenviar código</button><span class="status-reenvio-email" id="status-reenvio-senha" aria-live="polite"></span></div>
+                    </div>
                     <a class="esqueci-senha" href="./recuperacao-senha.html">Esqueci minha senha</a>
                     <div class="acoes-edicao"><button class="botao primario" type="submit">Atualizar senha</button><button class="botao secundario" id="btn-cancelar-senha" type="button">Cancelar</button></div>
                 </form>
