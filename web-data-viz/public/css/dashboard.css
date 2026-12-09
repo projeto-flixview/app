@@ -2039,6 +2039,7 @@ body.pagina-presets .dashboard-sidebar .menu-presets .menu-icon {
 .preset-type-picker button:hover, .preset-type-picker button:focus-visible { background: #292929; border-color: var(--vermelho-padrao); transform: translateY(-2px); outline: none; }
 .preset-type-picker strong { font: 20px "Poppins", sans-serif; }
 .preset-type-picker span { color: #bdbdbd; font-size: 13px; line-height: 1.45; }
+.preset-type-picker button[hidden] { display: none; }
 .preset-type-title { margin: 0; color: var(--vermelho-padrao); font: 22px "Poppins", sans-serif; }
 #backToPresetTypes { margin-bottom: 16px; }
 .saved-preset { flex-wrap: wrap; }
@@ -2052,6 +2053,20 @@ body.pagina-presets .dashboard-sidebar .menu-presets .menu-icon {
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 10px;
 }
+
+.preset-sections { display: grid; gap: 12px; }
+.preset-section { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid #444; border-left: 3px solid var(--vermelho-padrao); border-radius: 7px; }
+.preset-section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.preset-section-header legend { padding: 0 6px; color: #fff; font: 16px "Poppins", sans-serif; }
+.preset-section-remove { padding: 6px 10px; color: #ddd; background: #292929; border: 1px solid #444; border-radius: 5px; cursor: pointer; }
+.preset-section-remove:hover { border-color: var(--vermelho-padrao); }
+.preset-choice-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 7px; max-height: 240px; overflow: auto; }
+.preset-choice-list label { display: flex !important; align-items: center; gap: 8px !important; margin: 0 !important; padding: 8px; background: #292929; border-radius: 5px; }
+.preset-title-results, .preset-title-selected { display: flex; flex-wrap: wrap; gap: 7px; }
+.preset-title-results button, .preset-title-selected button { padding: 7px 10px; color: #eee; background: #292929; border: 1px solid #444; border-radius: 5px; cursor: pointer; }
+.preset-title-results button:hover, .preset-title-selected button:hover { border-color: var(--vermelho-padrao); }
+.preset-section > input[type="search"] { min-height: 38px; padding: 8px 10px; color: #fff; background: #141414; border: 1px solid var(--cinza-borda); border-radius: 6px; font: inherit; }
+.preset-section input[type="number"], .preset-section select { min-height: 38px; padding: 8px 10px; color: #fff; background: #141414; border: 1px solid var(--cinza-borda); border-radius: 6px; font: inherit; }
 
 .preset-column-option {
     display: flex;

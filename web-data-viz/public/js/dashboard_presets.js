@@ -13,15 +13,10 @@
     var token = sessionStorage.getItem("TOKEN_SESSAO") || "";
     var formulario = document.getElementById("presetForm");
     var nomePreset = document.getElementById("presetName");
-    var opcoesColunas = document.getElementById("presetColumns");
-    var opcoesGeneros = document.getElementById("presetGenres");
+    var secoesPreset = document.getElementById("presetSections");
     var seletorTipos = document.getElementById("presetTypePicker");
     var workspace = document.getElementById("presetWorkspace");
     var botaoVoltar = document.getElementById("backToPresetTypes");
-    var tipoTitulo = document.getElementById("presetTypeTitle");
-    var conjuntoCamposFiltro = document.getElementById("presetFilterFields");
-    var anoInicio = document.getElementById("presetYearStart");
-    var anoFim = document.getElementById("presetYearEnd");
     var botaoSalvar = document.getElementById("savePreset");
     var botaoExcluir = document.getElementById("deletePreset");
     var listaPresets = document.getElementById("savedPresetsList");
@@ -36,13 +31,15 @@
     var presets = [];
     var idPresetEditor = null;
     var idPresetAtivo = Number(sessionStorage.getItem("ID_PRESET_CATALOGO")) || null;
-    var tipoSelecionado = null;
+    var categoriasSelecionadas = [];
+    var filtrosEdicao = {};
+    var colunasEdicao = [];
     var tiposPreset = {
+        titulos: "Títulos",
         genero: "Gênero",
         ano: "Ano de lançamento",
         popularidade: "Popularidade",
         avaliacao: "Avaliação",
-        combinado: "Filtros combinados",
         colunas: "Colunas da tabela"
     };
     var colunasPadrao = colunas.map(function (coluna) { return coluna.chave; });
@@ -84,6 +81,8 @@
     }
 
     function renderizarOpcoes(selecionadas) {
+        var opcoesColunas = secoesPreset.querySelector("[data-columns]");
+        if (!opcoesColunas) return;
         opcoesColunas.replaceChildren();
         colunas.forEach(function (coluna) {
             var rotulo = document.createElement("label");
@@ -105,72 +104,90 @@
     }
 
     function colunasSelecionadas() {
+        var opcoesColunas = secoesPreset.querySelector("[data-columns]");
+        if (!opcoesColunas) return colunasEdicao;
         return Array.from(opcoesColunas.querySelectorAll("input:checked")).map(function (checkbox) {
             return checkbox.value;
         });
     }
 
-    function renderizarGeneros(selecionados) {
-        opcoesGeneros.replaceChildren();
-        generosCatalogo.forEach(function (genero) {
-            var opcao = document.createElement("option");
-            opcao.value = String(genero.idGenero);
-            opcao.textContent = genero.nome;
-            opcao.selected = selecionados.indexOf(Number(genero.idGenero)) !== -1;
-            opcoesGeneros.appendChild(opcao);
-        });
-    }
-
-    function generosSelecionados() {
-        return Array.from(opcoesGeneros.selectedOptions).map(function (opcao) { return Number(opcao.value); });
-    }
-
     function obterFiltrosPreset() {
-        function valor(id, tipo) { var campo = document.getElementById(id); return tipoPermitido(tipo) && campo.value !== "" ? campo.value : null; }
-        return { generoIds: tipoSelecionado === "genero" || tipoSelecionado === "combinado" ? generosSelecionados() : [],
-            anoInicio: valor("presetYearStart", "ano"), anoFim: valor("presetYearEnd", "ano"),
-            avaliacaoMin: valor("presetRatingMin", "avaliacao"), avaliacaoMax: valor("presetRatingMax", "avaliacao"),
-            popularidadeMin: valor("presetPopularityMin", "popularidade"), popularidadeMax: valor("presetPopularityMax", "popularidade") };
+        var filtros = { generoIds: [], tituloIds: [], anoInicio: null, anoFim: null, avaliacaoMin: null, avaliacaoMax: null, popularidadeMin: null, popularidadeMax: null };
+        categoriasSelecionadas.forEach(function (categoria) {
+            var secao = secoesPreset.querySelector('[data-category="' + categoria + '"]');
+            if (!secao) return;
+            if (categoria === "genero") filtros.generoIds = Array.from(secao.querySelectorAll("input[name='generoIds']:checked")).map(function (campo) { return Number(campo.value); });
+            if (categoria === "titulos") filtros.tituloIds = (secao.selectedTitleIds || []);
+            ["anoInicio", "anoFim", "avaliacaoMin", "avaliacaoMax", "popularidadeMin", "popularidadeMax"].forEach(function (chave) { var campo = secao.querySelector("[name='" + chave + "']"); if (campo && campo.value !== "") filtros[chave] = campo.value; });
+        });
+        return filtros;
     }
 
-    function tipoPermitido(tipo) { return tipoSelecionado === "combinado" || tipoSelecionado === tipo; }
-
-    function inferirTipo(preset) {
-        if (preset.tipo && tiposPreset[preset.tipo]) return preset.tipo;
+    function categoriasPreset(preset) {
+        if (Array.isArray(preset.categorias)) return preset.categorias.filter(function (categoria, indice, lista) { return tiposPreset[categoria] && lista.indexOf(categoria) === indice; });
+        if (preset.tipo && preset.tipo !== "combinado" && tiposPreset[preset.tipo]) return [preset.tipo];
         var filtros = preset.filtros || {};
         var ativos = [];
         if ((filtros.generoIds || preset.generos || []).length) ativos.push("genero");
         if (filtros.anoInicio !== null && filtros.anoInicio !== undefined || filtros.anoFim !== null && filtros.anoFim !== undefined) ativos.push("ano");
         if (filtros.avaliacaoMin !== null && filtros.avaliacaoMin !== undefined || filtros.avaliacaoMax !== null && filtros.avaliacaoMax !== undefined) ativos.push("avaliacao");
         if (filtros.popularidadeMin !== null && filtros.popularidadeMin !== undefined || filtros.popularidadeMax !== null && filtros.popularidadeMax !== undefined) ativos.push("popularidade");
-        return ativos.length > 1 ? "combinado" : (ativos[0] || "colunas");
+        if ((filtros.tituloIds || []).length) ativos.push("titulos");
+        if (!ativos.length && preset.tipo === "colunas") ativos.push("colunas");
+        return ativos.length ? ativos : ["colunas"];
     }
 
-    function mostrarEditor(tipo, preset) {
-        tipoSelecionado = tiposPreset[tipo] ? tipo : "colunas";
-        seletorTipos.hidden = true;
-        workspace.hidden = false;
-        tipoTitulo.textContent = tiposPreset[tipoSelecionado];
-        conjuntoCamposFiltro.hidden = tipoSelecionado === "colunas";
-        document.querySelectorAll("[data-filter-field]").forEach(function (campo) {
-            campo.hidden = tipoSelecionado !== "combinado" && campo.dataset.filterField !== tipoSelecionado;
-        });
-        document.querySelector("[data-field-type='colunas']").hidden = tipoSelecionado !== "colunas";
-        idPresetEditor = preset ? Number(preset.idPreset) : null;
-        nomePreset.value = preset ? preset.nome : "";
-        renderizarOpcoes(preset ? preset.colunas : colunasPadrao);
-        carregarFiltrosPreset(preset ? (preset.filtros || { generoIds: preset.generos || [] }) : { generoIds: [] });
-        botaoSalvar.textContent = preset ? "Salvar alterações" : "Criar preset";
-        botaoExcluir.hidden = !preset;
-        mensagem.textContent = "Configure " + tiposPreset[tipoSelecionado].toLocaleLowerCase("pt-BR") + " e salve para aplicar à Dashboard.";
+    function secaoBase(categoria) {
+        var fieldset = document.createElement("fieldset"); fieldset.className = "preset-section"; fieldset.dataset.category = categoria;
+        var cabecalho = document.createElement("div"); cabecalho.className = "preset-section-header";
+        var legenda = document.createElement("legend"); legenda.textContent = tiposPreset[categoria]; cabecalho.appendChild(legenda);
+        var remover = document.createElement("button"); remover.type = "button"; remover.className = "preset-section-remove"; remover.textContent = "Remover";
+        remover.addEventListener("click", function () { categoriasSelecionadas = categoriasSelecionadas.filter(function (item) { return item !== categoria; }); fieldset.remove(); atualizarCartoesTipos(); });
+        cabecalho.appendChild(remover); fieldset.appendChild(cabecalho); return fieldset;
+    }
+
+    function atualizarCartoesTipos() { document.querySelectorAll("[data-preset-type]").forEach(function (botao) { botao.hidden = categoriasSelecionadas.indexOf(botao.dataset.presetType) !== -1; }); }
+
+    function adicionarSecao(categoria) {
+        if (!tiposPreset[categoria] || categoriasSelecionadas.indexOf(categoria) !== -1) return;
+        categoriasSelecionadas.push(categoria);
+        var secao = secaoBase(categoria); var filtros = filtrosEdicao || {};
+        if (categoria === "genero") {
+            var lista = document.createElement("div"); lista.className = "preset-choice-list";
+            generosCatalogo.forEach(function (genero) { var label = document.createElement("label"); var input = document.createElement("input"); input.type = "checkbox"; input.name = "generoIds"; input.value = genero.idGenero; input.checked = (filtros.generoIds || []).map(Number).indexOf(Number(genero.idGenero)) !== -1; var texto = document.createElement("span"); texto.textContent = genero.nome; label.append(input, texto); lista.appendChild(label); });
+            secao.appendChild(lista);
+        } else if (categoria === "titulos") {
+            var busca = document.createElement("input"); busca.type = "search"; busca.placeholder = "Buscar no catálogo"; busca.setAttribute("aria-label", "Buscar títulos no catálogo"); secao.appendChild(busca);
+            var resultados = document.createElement("div"); resultados.className = "preset-title-results"; secao.appendChild(resultados);
+            var selecionados = document.createElement("div"); selecionados.className = "preset-title-selected"; secao.appendChild(selecionados);
+            var ids = (Array.isArray(filtros.tituloIds) ? filtros.tituloIds : []).map(Number).filter(function (id) { return titulos.some(function (titulo) { return Number(titulo.idTitulo) === id; }); });
+            function renderizarTitulos() { resultados.replaceChildren(); selecionados.replaceChildren();
+                ids.forEach(function (id) { var titulo = titulos.find(function (item) { return Number(item.idTitulo) === id; }); if (!titulo) return; var chip = document.createElement("button"); chip.type = "button"; chip.textContent = "× " + titulo.title; chip.addEventListener("click", function () { ids = ids.filter(function (item) { return item !== id; }); renderizarTitulos(); }); selecionados.appendChild(chip); });
+                var termo = busca.value.trim().toLocaleLowerCase("pt-BR"); titulos.filter(function (titulo) { return termo && String(titulo.title).toLocaleLowerCase("pt-BR").includes(termo) && ids.indexOf(Number(titulo.idTitulo)) === -1; }).slice(0, 30).forEach(function (titulo) { var botao = document.createElement("button"); botao.type = "button"; botao.textContent = titulo.title; botao.addEventListener("click", function () { ids.push(Number(titulo.idTitulo)); renderizarTitulos(); }); resultados.appendChild(botao); });
+            }
+            busca.addEventListener("input", renderizarTitulos); renderizarTitulos();
+            Object.defineProperty(secao, "selectedTitleIds", { get: function () { return ids.slice(); } });
+        } else if (categoria === "colunas") {
+            var grid = document.createElement("div"); grid.className = "preset-columns"; grid.dataset.columns = "true"; secao.appendChild(grid); secoesPreset.appendChild(secao); renderizarOpcoes(colunasEdicao); atualizarCartoesTipos(); return;
+        } else {
+            var campos = categoria === "ano" ? [["anoInicio", "Ano inicial", "select"], ["anoFim", "Ano final", "select"]] : categoria === "avaliacao" ? [["avaliacaoMin", "Nota mínima", "number"], ["avaliacaoMax", "Nota máxima", "number"]] : [["popularidadeMin", "Popularidade mínima", "number"], ["popularidadeMax", "Popularidade máxima", "number"]];
+            campos.forEach(function (item) { var label = document.createElement("label"); label.textContent = item[1]; var input;
+                if (item[2] === "select") { input = document.createElement("select"); var vazio = document.createElement("option"); vazio.value = ""; vazio.textContent = "Sem limite"; input.appendChild(vazio); anosCatalogo.forEach(function (ano) { var option = document.createElement("option"); option.value = ano; option.textContent = ano; input.appendChild(option); }); }
+                else { input = document.createElement("input"); input.type = "number"; input.min = "0"; input.step = "0.1"; if (categoria === "avaliacao") input.max = "10"; }
+                input.name = item[0]; input.value = filtros[item[0]] === null || filtros[item[0]] === undefined ? "" : filtros[item[0]]; label.appendChild(input); secao.appendChild(label); });
+        }
+        secoesPreset.appendChild(secao); atualizarCartoesTipos();
+    }
+
+    function mostrarEditor(categorias, preset) {
+        seletorTipos.hidden = false; workspace.hidden = false;
+        idPresetEditor = preset ? Number(preset.idPreset) : null; nomePreset.value = preset ? preset.nome : "";
+        secoesPreset.replaceChildren(); categoriasSelecionadas = []; colunasEdicao = preset ? preset.colunas : colunasPadrao;
+        filtrosEdicao = preset ? Object.assign({}, preset.filtros || {}, { generoIds: (preset.filtros && preset.filtros.generoIds) || preset.generos || [] }) : {};
+        (categorias || []).forEach(adicionarSecao); atualizarCartoesTipos();
+        botaoSalvar.textContent = preset ? "Salvar alterações" : "Criar preset"; botaoExcluir.hidden = !preset;
+        mensagem.textContent = "Adicione uma ou mais categorias, configure-as e salve para aplicar à Dashboard.";
         workspace.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function carregarFiltrosPreset(filtros) {
-        filtros = filtros || {};
-        renderizarGeneros(Array.isArray(filtros.generoIds) ? filtros.generoIds.map(Number) : []);
-        var campos = { anoInicio: "presetYearStart", anoFim: "presetYearEnd", avaliacaoMin: "presetRatingMin", avaliacaoMax: "presetRatingMax", popularidadeMin: "presetPopularityMin", popularidadeMax: "presetPopularityMax" };
-        Object.keys(campos).forEach(function (chave) { document.getElementById(campos[chave]).value = filtros[chave] === null || filtros[chave] === undefined ? "" : filtros[chave]; });
     }
 
     function renderizarLista() {
@@ -188,7 +205,7 @@
             nome.textContent = preset.nome;
             var resumo = document.createElement("span");
             var totalGeneros = Array.isArray(preset.generos) ? preset.generos.length : 0;
-            resumo.textContent = tiposPreset[inferirTipo(preset)] + " · " + preset.colunas.length + (preset.colunas.length === 1 ? " coluna" : " colunas") +
+            resumo.textContent = categoriasPreset(preset).map(function (categoria) { return tiposPreset[categoria]; }).join(" + ") + " · " + preset.colunas.length + (preset.colunas.length === 1 ? " coluna" : " colunas") +
                 (totalGeneros ? " · " + totalGeneros + (totalGeneros === 1 ? " gênero" : " gêneros") : "");
             detalhes.appendChild(nome);
             detalhes.appendChild(resumo);
@@ -210,7 +227,7 @@
             botaoEditar.type = "button";
             botaoEditar.className = "preset-edit";
             botaoEditar.textContent = "Editar";
-            botaoEditar.addEventListener("click", function () { mostrarEditor(inferirTipo(preset), preset); });
+            botaoEditar.addEventListener("click", function () { mostrarEditor(categoriasPreset(preset), preset); });
 
             item.appendChild(detalhes);
             item.appendChild(botaoUsar);
@@ -223,7 +240,7 @@
         idPresetEditor = Number(preset.idPreset);
         idPresetAtivo = idPresetEditor;
         sessionStorage.setItem("ID_PRESET_CATALOGO", String(idPresetAtivo));
-        mostrarEditor(inferirTipo(preset), preset);
+        mostrarEditor(categoriasPreset(preset), preset);
         renderizarLista();
         renderizarTabela();
         mostrarMensagem("Preset \"" + preset.nome + "\" selecionado para uso.");
@@ -231,7 +248,7 @@
 
     function renderizarTabela() {
         var selecionadas = colunasSelecionadas();
-        var filtrosGenero = generosSelecionados();
+        var filtrosGenero = obterFiltrosPreset().generoIds;
         var titulosFiltrados = filtrosGenero.length ? titulos.filter(function (titulo) {
             var ids = String(titulo.genero || "").split("|").filter(Boolean).map(function (item) { return Number(item.split(":")[0]); });
             return filtrosGenero.some(function (id) { return ids.indexOf(id) !== -1; });
@@ -303,20 +320,11 @@
             presets = resultados[0];
             titulos = resultados[1];
             generosCatalogo = resultados[2];
-            renderizarGeneros([]);
             anosCatalogo = resultados[3].anos;
-            [anoInicio, anoFim].forEach(function (select) {
-                while (select.options.length > 1) select.remove(1);
-            });
-            anosCatalogo.forEach(function (ano) {
-                [anoInicio, anoFim].forEach(function (select) {
-                    var option = document.createElement("option"); option.value = ano; option.textContent = ano; select.appendChild(option);
-                });
-            });
 
             var presetEmEdicao = presets.find(function (preset) { return Number(preset.idPreset) === idPresetEditor; });
             renderizarLista();
-            if (presetEmEdicao) mostrarEditor(inferirTipo(presetEmEdicao), presetEmEdicao);
+            if (presetEmEdicao) mostrarEditor(categoriasPreset(presetEmEdicao), presetEmEdicao);
             else { seletorTipos.hidden = false; workspace.hidden = true; }
             renderizarTabela();
         }).catch(function (erro) {
@@ -331,7 +339,7 @@
     }
 
     document.querySelectorAll("[data-preset-type]").forEach(function (botao) {
-        botao.addEventListener("click", function () { mostrarEditor(botao.dataset.presetType, null); });
+        botao.addEventListener("click", function () { if (!workspace.hidden) adicionarSecao(botao.dataset.presetType); else mostrarEditor([botao.dataset.presetType], null); });
     });
 
     botaoVoltar.addEventListener("click", function () {
@@ -345,9 +353,17 @@
     formulario.addEventListener("submit", function (evento) {
         evento.preventDefault();
         var selecionadas = colunasSelecionadas();
-        var generos = generosSelecionados();
-        if (!tipoSelecionado || (tipoSelecionado === "colunas" && selecionadas.length === 0)) {
+        var filtros = obterFiltrosPreset();
+        if (!categoriasSelecionadas.length) {
+            mostrarMensagem("Adicione ao menos uma categoria ao preset.", true);
+            return;
+        }
+        if (categoriasSelecionadas.indexOf("colunas") !== -1 && selecionadas.length === 0) {
             mostrarMensagem("Selecione pelo menos uma coluna.", true);
+            return;
+        }
+        if (categoriasSelecionadas.indexOf("titulos") !== -1 && !filtros.tituloIds.length || categoriasSelecionadas.indexOf("genero") !== -1 && !filtros.generoIds.length) {
+            mostrarMensagem("Selecione ao menos um título ou gênero na categoria escolhida.", true);
             return;
         }
 
@@ -355,8 +371,8 @@
         requisicao(idPresetEditor ? urlPreset(idPresetEditor) : urlPresets(), {
             method: idPresetEditor ? "PUT" : "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nome: nomePreset.value, tipo: tipoSelecionado, colunas: selecionadas.length ? selecionadas : colunasPadrao,
-                generos: generos, filtros: obterFiltrosPreset() })
+            body: JSON.stringify({ nome: nomePreset.value, tipo: categoriasSelecionadas.length > 1 ? "combinado" : categoriasSelecionadas[0], categorias: categoriasSelecionadas.slice(), colunas: selecionadas.length ? selecionadas : colunasPadrao,
+                generos: filtros.generoIds, filtros: filtros })
         }).then(function (resultado) {
             idPresetEditor = Number(resultado.idPreset);
             idPresetAtivo = idPresetEditor;
