@@ -146,7 +146,13 @@
         cabecalho.appendChild(remover); fieldset.appendChild(cabecalho); return fieldset;
     }
 
-    function atualizarCartoesTipos() { document.querySelectorAll("[data-preset-type]").forEach(function (botao) { botao.hidden = categoriasSelecionadas.indexOf(botao.dataset.presetType) !== -1; }); }
+    function atualizarCartoesTipos() {
+        document.querySelectorAll("[data-preset-type]").forEach(function (botao) {
+            var adicionada = categoriasSelecionadas.indexOf(botao.dataset.presetType) !== -1;
+            botao.classList.toggle("is-added", adicionada);
+            botao.setAttribute("aria-pressed", adicionada ? "true" : "false");
+        });
+    }
 
     function adicionarSecao(categoria) {
         if (!tiposPreset[categoria] || categoriasSelecionadas.indexOf(categoria) !== -1) return;
